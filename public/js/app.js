@@ -598,7 +598,7 @@ R.countdown=()=>{
     copyText(url,'Countdown link copied')};
   const openCreate=()=>{
     openSheet(`<div class="shd"><h3>New countdown</h3><button data-close>${I('x')}</button></div><div id="cdp">
-     <div class="psec" style="margin-top:6px">${I('bolt')}Quick</div><div class="pills"><button class="pill" data-ms="300000">5 min</button><button class="pill" data-ms="900000">15 min</button><button class="pill" data-ms="3600000">1 hour</button><button class="pill" data-ms="86400000">1 day</button><button class="pill" data-q="noon">${I('noon')}Noon</button><button class="pill" data-q="eve">${I('eve')}6 PM</button><button class="pill" data-q="mid">${I('moon2')}Midnight</button></div>
+     <div class="psec" style="margin-top:6px">${I('bolt')}Quick</div><div class="pills"><button class="pill" data-ny="1">🎉 New Year</button><button class="pill" data-ms="300000">5 min</button><button class="pill" data-ms="900000">15 min</button><button class="pill" data-ms="3600000">1 hour</button><button class="pill" data-ms="86400000">1 day</button><button class="pill" data-q="noon">${I('noon')}Noon</button><button class="pill" data-q="eve">${I('eve')}6 PM</button><button class="pill" data-q="mid">${I('moon2')}Midnight</button></div>
      <div class="sec">Or pick a date</div>
      <form id="cdf"><label><span class="fl">Name</span><input class="inp" id="cdn" maxlength="60" placeholder="e.g. Exam day, Trip to Japan"></label>
       <div class="f2" style="margin-top:12px"><label><span class="fl">Date</span><input class="inp" type="date" id="cdd" required></label><label><span class="fl">Time</span><input class="inp" type="time" id="cdtm" value="00:00"></label></div>
@@ -611,7 +611,8 @@ R.countdown=()=>{
       const keep=$('#cdsave').checked;if(keep){const it={id:Date.now(),name,date:ds,time:ts,yearly};D.mydates.push(it);at=myNext(it,new Date()).getTime()}
       closeSheet();setTo(at,name);toast(keep?'Countdown started and saved':'Countdown started')};
     $('#cdp').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;const n=new Date();
-      if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,b.textContent.trim());
+      if(b.dataset.ny){setTo(nextNewYear(),"New Year's Day");CD.auto=true;save()}
+      else if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,b.textContent.trim());
       else{const hr={mid:24,noon:12,eve:18}[b.dataset.q];let x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hr,0,0);if(x<=n)x.setDate(x.getDate()+1);setTo(x.getTime(),b.textContent.trim())}
       closeSheet()});
     setTimeout(()=>$('#cdn')&&$('#cdn').focus(),250);
