@@ -73,11 +73,21 @@ header.scrolled{border-bottom-color:var(--sep)}
 @keyframes ft{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fb{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 body[data-flip=standard] .hal.t{background:linear-gradient(180deg,var(--ftop),var(--fcard))}
-.flap.t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.25));animation:sh var(--fd) ease-in forwards}
-.flap.b::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25);animation:sh2 var(--fd) ease-out var(--fd) forwards}
+body:not([data-flip=simple]) .flap.t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.25));animation:sh var(--fd) ease-in forwards}
+body:not([data-flip=simple]) .flap.b::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25);animation:sh2 var(--fd) ease-out var(--fd) forwards}
 @keyframes sh{from{opacity:0}to{opacity:1}}
-.fc:has(.flap)>.hal.b:not(.flap)::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22);animation:sh var(--fd) ease-in forwards;pointer-events:none;z-index:1}
-.flap.t{box-shadow:0 -1px 0 var(--hl) inset}@keyframes sh2{from{opacity:1}to{opacity:0}}
+body[data-flip=pro] .fc:has(.flap)>.hal.b:not(.flap)::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22);animation:sh var(--fd) ease-in forwards;pointer-events:none;z-index:1}
+body:not([data-flip=simple]) .flap.t{box-shadow:0 -1px 0 var(--hl) inset}
+/* Simple: flat and soft */
+body[data-flip=simple] .flap.t{animation-timing-function:cubic-bezier(.4,0,.6,1)}
+body[data-flip=simple] .flap.b{animation-duration:var(--fd);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+/* Standard: shaded, no bounce */
+body[data-flip=standard] .flap.b{animation-timing-function:cubic-bezier(.2,.7,.35,1)}
+/* Professional: shaded, falls with weight and bounces on landing, casts a shadow */
+body[data-flip=pro] .flap.t{animation-timing-function:cubic-bezier(.55,0,.9,.45)}
+body[data-flip=pro] .flap.b{animation:fbp calc(var(--fd) * 1.7) linear var(--fd) forwards;box-shadow:0 calc(var(--h)*.025) calc(var(--h)*.06) rgba(0,0,0,.35)}
+body[data-flip=pro] .fc:has(.flap)>.hal.t:not(.flap)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.28));animation:sh2 var(--fd) ease-out var(--fd) both;pointer-events:none;z-index:1}
+@keyframes fbp{0%{transform:rotateX(90deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}55%{transform:rotateX(0);animation-timing-function:ease-out}72%{transform:rotateX(16deg);animation-timing-function:ease-in}86%{transform:rotateX(0);animation-timing-function:ease-out}93%{transform:rotateX(4deg);animation-timing-function:ease-in}100%{transform:rotateX(0)}}@keyframes sh2{from{opacity:1}to{opacity:0}}
 body[data-flip=pro] .card{--g:calc(var(--h)*.003 + .5px)}
 body[data-flip=pro] .hal.t{background:linear-gradient(180deg,var(--ftop),var(--fcard))}
 body[data-flip=pro] .hal.b::before{content:"";position:absolute;left:0;right:0;top:0;height:12%;background:linear-gradient(180deg,rgba(0,0,0,.1),transparent);z-index:1;pointer-events:none}
@@ -412,14 +422,15 @@ function sunTimes(lat,lon,d){
 function mkHal(c,txt,flap){const d=document.createElement('div');d.className='hal '+c+(flap?' flap':'');const b=document.createElement('b');b.textContent=txt;d.append(b);return d}
 function Flip(fc){
   const tb=fc.querySelector('.t b'),bb=fc.querySelector('.b b');let v=null,fl=null,last=0;
-  const done=()=>{if(!fl)return;clearTimeout(fl.t);bb.textContent=v;fl.a.remove();fl.b.remove();fl=null};
+  const done=()=>{if(!fl)return;clearTimeout(fl.t);clearTimeout(fl.land);bb.textContent=v;fl.a.remove();fl.b.remove();fl=null};
   return{set(nv){
     if(nv===v)return;const old=v,now=performance.now(),fast=now-last<700;v=nv;last=now;
     if(old===null||document.hidden||fast){done();tb.textContent=bb.textContent=nv;return}
     done();tb.textContent=nv;bb.textContent=old;
     const a=mkHal('t',old,1),b=mkHal('b',nv,1);fc.append(a,b);
     b.addEventListener('animationend',e=>{if(e.target===b&&fl&&fl.b===b)done()});
-    fl={a,b,t:setTimeout(done,1200)};
+    let land=0;if(S.flip==='pro'){const fd=parseFloat(getComputedStyle(document.body).getPropertyValue('--fd'))||260;land=setTimeout(()=>{if(fl&&fl.b===b)bb.textContent=nv},fd+fd*1.7*.55)}
+    fl={a,b,t:setTimeout(done,1400),land};
   },reset(){v=null}};
 }
 const FC='<div class="fc"><div class="hal t"><b></b></div><div class="hal b"><b></b></div></div>';
@@ -531,7 +542,7 @@ function renderShell(){
 function applyTheme(){
   document.body.dataset.theme=S.theme;document.body.dataset.flip=S.flip;
   document.body.style.setProperty('--rr',(S.radius/280).toFixed(4));
-  document.body.style.setProperty('--fd','280ms');
+  document.body.style.setProperty('--fd',{simple:'240ms',standard:'280ms',pro:'260ms'}[S.flip]||'280ms');
   const light=S.theme==='light'||S.theme==='sand';
   $('#themeBtn').innerHTML=I(light?'moon':'sun');$('#themeBtn').setAttribute('aria-label',light?'Switch to Dark Theme':'Switch to Light Theme');
   const m=document.querySelector('meta[name=theme-color]');
