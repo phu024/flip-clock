@@ -529,9 +529,12 @@ R.stopwatch=()=>{
 /* ---- countdown ---- */
 const CD=D.cd;
 if(!Array.isArray(D.mydates))D.mydates=[];
-function nextMidnight(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime()}
+/* Default countdown (when the user hasn't picked one): the next New Year's Day, rolling over each year. */
+function nextNewYear(){return new Date(new Date().getFullYear()+1,0,1).getTime()}
+function useDefaultCd(){CD.at=nextNewYear();CD.title="New Year's Day";CD.auto=true;CD.fired=0}
 if(CD.key){CD.title=CD.title||'Countdown';CD.key=''}
-if(!CD.at){CD.at=nextMidnight();CD.title='Midnight'}
+if(CD.auto===undefined&&CD.title==='Midnight')CD.auto=true; /* the old default was Midnight */
+if(!CD.at||CD.auto||CD.at<Date.now()-6e4&&CD.auto!==false)useDefaultCd();
 const cdTitle=()=>CD.title||'Countdown';
 /* my dates: [{id,name,date:'YYYY-MM-DD',time:'HH:MM',yearly}] */
 function myNext(m,now){const [y,mo,d]=m.date.split('-').map(Number),[h,mi]=(m.time||'00:00').split(':').map(Number);let x=new Date(y,mo-1,d,h,mi);if(m.yearly){x=new Date(now.getFullYear(),mo-1,d,h,mi);if(x<=now)x=new Date(now.getFullYear()+1,mo-1,d,h,mi)}return x}
@@ -583,7 +586,7 @@ R.countdown=()=>{
   };
   const head=()=>{$('#cdt').textContent=cdTitle();$('#cdu').textContent='until '+new Date(CD.at).toLocaleString(LOC(),{dateStyle:'long',...(new Date(CD.at).getHours()||new Date(CD.at).getMinutes()?{timeStyle:'short'}:{})});
     table()};
-  const setTo=(at,title)=>{CD.at=at;CD.key='';CD.title=title||'';CD.fired=0;save();const tb=big();if(tb!==three){three=tb;d=mk();DISP=[d];fitAll()}head();tick();scrollTo({top:0,behavior:'smooth'})};
+  const setTo=(at,title)=>{CD.at=at;CD.key='';CD.title=title||'';CD.fired=0;CD.auto=false;save();const tb=big();if(tb!==three){three=tb;d=mk();DISP=[d];fitAll()}head();tick();scrollTo({top:0,behavior:'smooth'})};
   head();loadCountries().then(loadHol);
   $('#hcsel').onchange=e=>{S.hc=e.target.value;save();loadHol()};
   $('#cdshare').onclick=async()=>{const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://phu024.github.io/flip-clock/';
@@ -796,7 +799,7 @@ function tick(){
     const dk=dkey(now)+'-'+now.getHours()+':'+now.getMinutes(),dow=now.getDay();
     for(const a of D.alarms)if(a.on&&a.h===now.getHours()&&a.m===now.getMinutes()&&a.last!==dk&&(!a.days.length||a.days.includes(dow))){a.last=dk;if(!a.days.length)a.on=false;save();ring(fmtT(now),a.l||'Alarm','alarm');if(D.page==='alarm')renderAlarms()}
     if(D.snz&&ms>=D.snz){D.snz=0;save();ring(fmtT(now),'Snooze is over','alarm');if(D.page==='alarm')renderAlarms()}
-    if(CD.at&&ms>=CD.at&&ms-CD.at<5000&&CD.fired!==CD.at){CD.fired=CD.at;save();ring(cdTitle(),"It's time!",'cd')}
+    if(CD.at&&ms>=CD.at&&ms-CD.at<5000&&CD.fired!==CD.at){CD.fired=CD.at;ring(cdTitle(),"It's time!",'cd');if(CD.auto){useDefaultCd();if(D.page==='countdown')show('countdown',true)}save()}
     for(const x of D.timers)if(x.run&&ms>=x.end){x.run=false;x.rem=0;save();ring("Time's up!",x.l,'timer');if(D.page==='timer'&&R._mt)R._mt()}
     if(now.getMinutes()===0&&now.getSeconds()<3){const hk=dkey(now)+now.getHours();if(lastChime!==hk){lastChime=hk;if(S.chime){unlock();play('chime')}if(S.speak)setTimeout(()=>speakTime(now),S.chime?1600:0)}}
     applyDim(now);setTitle(now,ms);
@@ -823,7 +826,7 @@ addEventListener('keydown',e=>{
   if(e.key===' '){const b={study:'#sgo',timer:'#tgo',stopwatch:'#wgo'}[D.page];if(b&&$(b)){e.preventDefault();$(b).click()}}
 });
 
-try{const q=new URLSearchParams(location.search),cd=+q.get('cd');if(cd>0){CD.at=cd;CD.key='';CD.title=(q.get('t')||'Countdown').slice(0,60);CD.fired=0;D.page='countdown';save();try{history.replaceState(null,'',location.pathname+'#countdown')}catch(e){}if(location.hash!=='#countdown')try{location.hash='countdown'}catch(e){}}}catch(e){}
+try{const q=new URLSearchParams(location.search),cd=+q.get('cd');if(cd>0){CD.at=cd;CD.key='';CD.title=(q.get('t')||'Countdown').slice(0,60);CD.fired=0;CD.auto=false;D.page='countdown';save();try{history.replaceState(null,'',location.pathname+'#countdown')}catch(e){}if(location.hash!=='#countdown')try{location.hash='countdown'}catch(e){}}}catch(e){}
 renderShell();applyTheme();
 if(!S.tipsSeen&&!location.search)setTimeout(()=>{if(!$('#sheet').classList.contains('on'))openTips()},900);
 const h0=location.hash.slice(1);show(PT[h0]?h0:D.page||'clock',true);
