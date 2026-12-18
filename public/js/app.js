@@ -532,7 +532,10 @@ if(!Array.isArray(D.mydates))D.mydates=[];
 /* Default countdown (when the user hasn't picked one): the next New Year's Day, rolling over each year. */
 function nextNewYear(){return new Date(new Date().getFullYear()+1,0,1).getTime()}
 function useDefaultCd(){CD.at=nextNewYear();CD.title="New Year's Day";CD.auto=true;CD.fired=0}
+/* migrate older saves: the old New Year preset (key) or an untitled Jan 1 countdown both mean "the default" */
+if(CD.key==='newyear')CD.auto=true;
 if(CD.key){CD.title=CD.title||'Countdown';CD.key=''}
+if(CD.auto===undefined&&CD.at){const x=new Date(CD.at);if(x.getMonth()===0&&x.getDate()===1&&!x.getHours()&&!x.getMinutes()&&(!CD.title||CD.title==='Countdown'))CD.auto=true}
 if(CD.auto===undefined&&CD.title==='Midnight')CD.auto=true; /* the old default was Midnight */
 if(!CD.at||CD.auto||CD.at<Date.now()-6e4&&CD.auto!==false)useDefaultCd();
 const cdTitle=()=>CD.title||'Countdown';
