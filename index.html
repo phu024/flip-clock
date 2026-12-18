@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -343,7 +343,7 @@ const DDEF={page:'clock',st:{mode:'work',run:false,end:0,rem:null,cycle:0,task:n
   cities:['America/Los_Angeles','America/New_York','Europe/London','Asia/Dubai','Asia/Tokyo','Australia/Sydney'],wsel:'',wedit:false};
 const load=(k,def)=>{try{const x=JSON.parse(localStorage.getItem(k)||'{}'),o=clone(def);for(const a in x){o[a]=(o[a]&&typeof o[a]==='object'&&!Array.isArray(o[a])&&x[a]&&typeof x[a]==='object')?Object.assign(o[a],x[a]):x[a]}return o}catch(e){return clone(def)}};
 let S=load('afc.s',SDEF),D=load('afc.d',DDEF);
-if(!S.lang)S.lang='th';
+if(!S.lang)S.lang='en';
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('afc.s',JSON.stringify(S));localStorage.setItem('afc.d',JSON.stringify(D))}catch(e){}},200)};
 const t=(th,en)=>S.lang==='en'?en:th;
 const LOC=()=>S.lang==='en'?'en-US':'th-TH';
