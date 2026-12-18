@@ -49,11 +49,11 @@ off:"<path d='M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H
 const I=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------------- state ---------------- */
-const SDEF={amb:'off',ambVol:40,ambAuto:true,accent:'',wake:true,notify:false,chime:false,speak:false,dim:false,dimFrom:22,dimTo:6,dimLvl:50,theme:'dark',flip:'simple',h24:false,sec:true,date:true,layout:'auto',size:100,radius:28,sound:'bell',vol:80,
+const SDEF={hc:'',amb:'off',ambVol:40,ambAuto:true,accent:'',wake:true,notify:false,chime:false,speak:false,dim:false,dimFrom:22,dimTo:6,dimLvl:50,theme:'dark',flip:'simple',h24:false,sec:true,date:true,layout:'auto',size:100,radius:28,sound:'bell',vol:80,
   study:{work:25,short:5,long:15,every:4,goal:8,beep:true,tick:false,autoBreak:false,autoWork:false,autoCheck:true}};
-const DDEF={timers:[],page:'clock',st:{mode:'work',run:false,end:0,rem:null,cycle:0,task:null},tasks:[],hist:{},
+const DDEF={mydates:[],timers:[],page:'clock',st:{mode:'work',run:false,end:0,rem:null,cycle:0,task:null},tasks:[],hist:{},
   tm:{sel:300,total:300000,rem:300000,run:false,end:0},sw:{run:false,start:0,acc:0,laps:[]},
-  cd:{key:'newyear',title:'',at:0,fired:0},alarms:[],snz:0,
+  cd:{key:'',title:'',at:0,fired:0},alarms:[],snz:0,
   cities:['America/Los_Angeles','America/New_York','Europe/London','Asia/Dubai','Asia/Tokyo','Australia/Sydney'],wsel:'',wedit:false};
 const load=(k,def)=>{try{const x=JSON.parse(localStorage.getItem(k)||'{}'),o=clone(def);for(const a in x){o[a]=(o[a]&&typeof o[a]==='object'&&!Array.isArray(o[a])&&x[a]&&typeof x[a]==='object')?Object.assign(o[a],x[a]):x[a]}return o}catch(e){return clone(def)}};
 let S=load('afc.s',SDEF),D=load('afc.d',DDEF);
@@ -69,7 +69,7 @@ let HERE='UTC';try{HERE=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}
 const cname=z=>CM[z]?CM[z][1]:z.split('/').pop().replace(/_/g,' ');
 const ccountry=z=>CM[z]?CM[z][2]:'';
 D.cities=D.cities.filter(z=>CM[z]);
-for(const k of ['amb','ambVol','ambAuto','accent','wake','notify','chime','speak','dim','dimFrom','dimTo','dimLvl'])if(S[k]===undefined)S[k]=SDEF[k];
+for(const k of ['hc','amb','ambVol','ambAuto','accent','wake','notify','chime','speak','dim','dimFrom','dimTo','dimLvl'])if(S[k]===undefined)S[k]=SDEF[k];
 const HOME12=['America/New_York','America/Los_Angeles','America/Chicago','Europe/London','Europe/Paris','Asia/Dubai','Asia/Kolkata','Asia/Manila','Asia/Singapore','Asia/Tokyo','Australia/Sydney','America/Toronto'];
 const fmts={};
 function tzDate(z,now){
@@ -525,45 +525,88 @@ R.stopwatch=()=>{
 
 /* ---- countdown ---- */
 const CD=D.cd;
-const HOL=[['newyear',1,1,"New Year's Day"],['valentine',2,14,"Valentine's Day"],['songkran',4,13,'Songkran'],['mother',8,12,"Mother's Day (Thailand)"],['halloween',10,31,'Halloween'],['father',12,5,"Father's Day (Thailand)"],['xmaseve',12,24,'Christmas Eve'],['christmas',12,25,'Christmas'],['nye',12,31,"New Year's Eve"]];
-const HM=Object.fromEntries(HOL.map(h=>[h[0],h]));
-function nextDay(m,d){const n=new Date();let x=new Date(n.getFullYear(),m-1,d);if(x<=n)x=new Date(n.getFullYear()+1,m-1,d);return x}
-if(!CD.at||(CD.key&&HM[CD.key]&&CD.at<Date.now()-86400000)){const h=HM[CD.key||'newyear']||HM.newyear;CD.key=h[0];CD.at=nextDay(h[1],h[2]).getTime()}
-const cdTitle=()=>CD.key&&HM[CD.key]?HM[CD.key][3]:(CD.title||'Countdown');
+if(!Array.isArray(D.mydates))D.mydates=[];
+function nextMidnight(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime()}
+if(CD.key){CD.title=CD.title||'Countdown';CD.key=''}
+if(!CD.at){CD.at=nextMidnight();CD.title='Midnight'}
+const cdTitle=()=>CD.title||'Countdown';
+/* my dates: [{id,name,date:'YYYY-MM-DD',time:'HH:MM',yearly}] */
+function myNext(m,now){const [y,mo,d]=m.date.split('-').map(Number),[h,mi]=(m.time||'00:00').split(':').map(Number);let x=new Date(y,mo-1,d,h,mi);if(m.yearly){x=new Date(now.getFullYear(),mo-1,d,h,mi);if(x<=now)x=new Date(now.getFullYear()+1,mo-1,d,h,mi)}return x}
+/* country holidays from Nager.Date (free, no key), cached in the browser */
+const HAPI='https://date.nager.at/api/v3/';
+const hcache=(()=>{try{return JSON.parse(localStorage.getItem('afc.hol')||'{}')}catch(e){return {}}})();
+const hsave=()=>{try{localStorage.setItem('afc.hol',JSON.stringify(hcache))}catch(e){}};
+async function hFetch(path,key,maxAge){const c=hcache[key];if(c&&Date.now()-c.t<maxAge)return c.v;const r=await fetch(HAPI+path);if(!r.ok)throw new Error(r.status);const v=await r.json();hcache[key]={t:Date.now(),v};hsave();return v}
+const hCountries=()=>hFetch('AvailableCountries','countries',7*864e5);
+const hHolidays=cc=>hFetch('NextPublicHolidays/'+encodeURIComponent(cc),'h_'+cc,12*36e5);
 R.countdown=()=>{
-  const tgt=new Date(CD.at);
   main.innerHTML=`<section class="screen"><div class="cdh"><h2 id="cdt"></h2><p id="cdu"></p></div><div class="stage"><div class="disp" id="dcd"></div></div>
-  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><div class="row"><button class="btn" id="cdnew">${I('plus')}${'Create a countdown timer'}</button><button class="btn" id="cdshare">${I('share')}Share</button></div></div></section>
-  <div class="below"><div class="panel" id="cdp"><h2>${'Create a countdown timer'}</h2>
-   <form id="cdf"><div class="f2"><label><span class="fl">${'Date'}</span><input class="inp" type="date" id="cdd" required></label><label><span class="fl">${'Time'}</span><input class="inp" type="time" id="cdtm" required></label></div>
-   <label><span class="fl">${'Countdown name'}</span><input class="inp" id="cdn" maxlength="60" placeholder="${'Enter a name for your countdown'}"></label>
-   <button class="btn p" style="width:100%;margin-top:16px">${'Set Countdown'}</button></form>
-   <div class="sec" style="margin-top:24px">${'Preset countdowns'}</div>
-   <div class="psec">${I('cal')}${'Today'}</div><div class="pills"><button class="pill" data-q="mid">${I('moon2')}${'Midnight'}</button><button class="pill" data-q="noon">${I('noon')}${'Noon'}</button><button class="pill" data-q="eve">${I('eve')}${'Evening'}</button></div>
-   <div class="psec">${I('party')}${'Holidays'}</div><div class="pills"><button class="pill" data-h="christmas">🎄 ${'Christmas'}</button><button class="pill" data-h="newyear">🎉 ${'New Year'}</button><button class="pill" data-h="valentine">💝 ${"Valentine's"}</button><button class="pill" data-h="halloween">🎃 ${'Halloween'}</button><button class="pill" data-h="songkran">💦 ${'Songkran'}</button></div>
-   <div class="psec">${I('bolt')}${'Quick countdowns'}</div><div class="pills"><button class="pill" data-ms="300000">${'5 Minutes'}</button><button class="pill" data-ms="3600000">${'1 Hour'}</button><button class="pill" data-ms="86400000">${'1 Day'}</button></div>
+  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><div class="row"><button class="btn" id="cdnew">${I('plus')}Create a countdown timer</button><button class="btn" id="cdshare">${I('share')}Share</button></div></div></section>
+  <div class="below"><div class="panel" id="cdp"><h2>Create a countdown timer</h2>
+   <form id="cdf"><div class="f2"><label><span class="fl">Date</span><input class="inp" type="date" id="cdd" required></label><label><span class="fl">Time</span><input class="inp" type="time" id="cdtm" required></label></div>
+   <label><span class="fl">Countdown name</span><input class="inp" id="cdn" maxlength="60" placeholder="Enter a name for your countdown"></label>
+   <div class="grp" style="margin-top:14px;background:var(--fill)"><label class="it"><span>Save to my dates</span><input type="checkbox" class="sw" id="cdsave" checked></label><label class="it"><span>Repeat every year</span><input type="checkbox" class="sw" id="cdyr"></label></div>
+   <button class="btn p" style="width:100%;margin-top:16px">Set Countdown</button></form>
+   <div class="sec" style="margin-top:24px">Preset countdowns</div>
+   <div class="psec">${I('cal')}Today</div><div class="pills"><button class="pill" data-q="mid">${I('moon2')}Midnight</button><button class="pill" data-q="noon">${I('noon')}Noon</button><button class="pill" data-q="eve">${I('eve')}Evening</button></div>
+   <div class="psec">${I('bolt')}Quick countdowns</div><div class="pills"><button class="pill" data-ms="300000">5 Minutes</button><button class="pill" data-ms="3600000">1 Hour</button><button class="pill" data-ms="86400000">1 Day</button></div>
   </div>
-  <div class="panel"><h2>${'Upcoming holidays'}</h2><table class="hol"><thead><tr><th>${'Holiday'}</th><th>${'Date'}</th><th>${'Days left'}</th></tr></thead><tbody id="holb"></tbody></table></div></div>`;
+  <div class="panel"><h2>Upcoming dates</h2>
+   <div class="hcrow"><label for="hcsel">Public holidays for</label><select id="hcsel" class="inp"><option value="">None – only my dates</option></select></div>
+   <p class="hnote" id="hnote" style="display:none"></p>
+   <table class="hol"><thead><tr><th>Name</th><th>Date</th><th>Days left</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="holb"></tbody></table>
+   <p class="hnote">Holiday data from <a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>. Not every country is available — Thailand, for example, isn't. Add those dates as your own.</p></div></div>`;
   const big=()=>{const s=Math.max(0,Math.ceil((CD.at-Date.now())/1000));return Math.floor(s/86400)>99};
   let three=big();
   const mk=()=>Display($('#dcd'),[{k:'d',wf:three?1.12:.85,lab:'Days'},{k:'h',wf:.85,lab:'Hours'},{k:'m',wf:.85,lab:'Minutes'},{k:'s',wf:.85,lab:'Seconds'}]);
   let d=mk();DISP=[d];
+  let hlist=[];
+  const fmtD=x=>x.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const table=()=>{
+    const now=new Date(),rows=[];
+    for(const m of D.mydates){const x=myNext(m,now);if(x>now)rows.push({x,name:m.name,mine:m.id,yearly:m.yearly})}
+    for(const h of hlist){const [y,mo,dd]=String(h.date).split('-').map(Number),x=new Date(y,mo-1,dd);if(x>now)rows.push({x,name:h.name||h.localName||'Holiday',cc:h.countryCode||S.hc})}
+    rows.sort((a,b)=>a.x-b.x);
+    $('#holb').innerHTML=rows.length?rows.map((r,i)=>`<tr data-i="${i}" tabindex="0"><td>${esc(r.name)} <span class="tag">${r.mine?(r.yearly?'Mine · yearly':'Mine'):esc(r.cc)}</span></td><td>${fmtD(r.x)}</td><td>${Math.max(0,Math.ceil((r.x-now)/864e5))} days</td><td>${r.mine?`<button class="x" data-del="${r.mine}" aria-label="Delete ${esc(r.name)}">${I('trash')}</button>`:''}</td></tr>`).join('')
+      :`<tr><td colspan="4" class="empty">No upcoming dates yet. Create a countdown above with “Save to my dates” on${S.hc?'':', or pick a country to see its public holidays'}.</td></tr>`;
+    table.rows=rows;
+  };
+  const note=t=>{const n=$('#hnote');n.textContent=t;n.style.display=t?'':'none'};
+  const loadHol=async()=>{
+    hlist=[];table();if(!S.hc){note('');return}
+    note('Loading holidays…');
+    try{const v=await hHolidays(S.hc);hlist=Array.isArray(v)?v:[];note(hlist.length?'':'No public holidays found for the next 12 months.')}
+    catch(e){note('Could not load holidays right now (offline or blocked). Your own dates still show.')}
+    if(D.page==='countdown')table();
+  };
+  const loadCountries=async()=>{
+    const sel=$('#hcsel');
+    try{const list=(await hCountries()).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+      sel.innerHTML='<option value="">None – only my dates</option>'+list.map(c=>`<option value="${esc(c.countryCode)}">${esc(c.name)}</option>`).join('')}
+    catch(e){if(S.hc)sel.insertAdjacentHTML('beforeend',`<option value="${esc(S.hc)}">${esc(S.hc)}</option>`)}
+    sel.value=S.hc||'';
+  };
   const head=()=>{$('#cdt').textContent=cdTitle();$('#cdu').textContent='until '+new Date(CD.at).toLocaleString(LOC(),{dateStyle:'long',...(new Date(CD.at).getHours()||new Date(CD.at).getMinutes()?{timeStyle:'short'}:{})});
-    const x=new Date(CD.at);$('#cdd').value=dkey(x);$('#cdtm').value=pad(x.getHours())+':'+pad(x.getMinutes());$('#cdn').value=CD.key?'':CD.title;
-    const now=Date.now();$('#holb').innerHTML=HOL.map(h=>[h,nextDay(h[1],h[2])]).sort((a,b)=>a[1]-b[1]).map(([h,x])=>`<tr data-h="${h[0]}"><td>${esc(h[3])}</td><td>${x.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</td><td>${Math.ceil((x-now)/864e5)} ${'days'}</td></tr>`).join('')};
-  const setTo=(at,key,title)=>{CD.at=at;CD.key=key||'';CD.title=title||'';CD.fired=0;save();const tb=big();if(tb!==three){three=tb;d=mk();DISP=[d];fitAll()}head();tick();scrollTo({top:0,behavior:'smooth'})};
-  head();
+    const x=new Date(CD.at);$('#cdd').value=dkey(x);$('#cdtm').value=pad(x.getHours())+':'+pad(x.getMinutes());table()};
+  const setTo=(at,title)=>{CD.at=at;CD.key='';CD.title=title||'';CD.fired=0;save();const tb=big();if(tb!==three){three=tb;d=mk();DISP=[d];fitAll()}head();tick();scrollTo({top:0,behavior:'smooth'})};
+  head();loadCountries().then(loadHol);
+  $('#hcsel').onchange=e=>{S.hc=e.target.value;save();loadHol()};
   $('#cdshare').onclick=async()=>{const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://phu024.github.io/flip-clock/';
     const url=base+'?cd='+CD.at+'&t='+encodeURIComponent(cdTitle())+'#countdown';
     if(navigator.share&&/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){try{await navigator.share({title:cdTitle(),text:'Countdown to '+cdTitle(),url});return}catch(e){if(e&&e.name==='AbortError')return}}
     copyText(url,'Countdown link copied')};
   $('#cdnew').onclick=()=>{$('#cdp').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#cdd').focus({preventScroll:true}),400)};
-  $('#cdf').onsubmit=e=>{e.preventDefault();const [y,m,dd]=$('#cdd').value.split('-').map(Number),[h,mi]=$('#cdtm').value.split(':').map(Number);if(!y)return;setTo(new Date(y,m-1,dd,h||0,mi||0).getTime(),'',$('#cdn').value.trim()||'My countdown')};
+  $('#cdf').onsubmit=e=>{e.preventDefault();const ds=$('#cdd').value,ts=$('#cdtm').value||'00:00',[y,m,dd]=ds.split('-').map(Number),[h,mi]=ts.split(':').map(Number);if(!y)return;
+    const name=$('#cdn').value.trim()||'My countdown',yearly=$('#cdyr').checked;
+    let at=new Date(y,m-1,dd,h||0,mi||0).getTime();
+    if($('#cdsave').checked){const it={id:Date.now(),name,date:ds,time:ts,yearly};D.mydates.push(it);at=myNext(it,new Date()).getTime();toast('Saved to my dates')}
+    $('#cdn').value='';setTo(at,name)};
   $('#cdp').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;const n=new Date();
-    if(b.dataset.h){const h=HM[b.dataset.h];setTo(nextDay(h[1],h[2]).getTime(),h[0])}
-    else if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,'',b.textContent.trim());
-    else{const hr={mid:24,noon:12,eve:18}[b.dataset.q];let x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hr,0,0);if(x<=n)x.setDate(x.getDate()+1);setTo(x.getTime(),'',b.textContent.trim())}});
-  $('#holb').onclick=e=>{const r=e.target.closest('tr[data-h]');if(r){const h=HM[r.dataset.h];setTo(nextDay(h[1],h[2]).getTime(),h[0])}};
+    if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,b.textContent.trim());
+    else{const hr={mid:24,noon:12,eve:18}[b.dataset.q];let x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hr,0,0);if(x<=n)x.setDate(x.getDate()+1);setTo(x.getTime(),b.textContent.trim())}});
+  const pick=tr=>{const r=table.rows&&table.rows[+tr.dataset.i];if(r)setTo(r.x.getTime(),r.name)};
+  $('#holb').onclick=e=>{const del=e.target.closest('[data-del]');if(del){D.mydates=D.mydates.filter(m=>m.id!==+del.dataset.del);save();table();return}const tr=e.target.closest('tr[data-i]');if(tr)pick(tr)};
+  $('#holb').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-i]')){e.preventDefault();pick(e.target)}};
   return now=>{const s=Math.max(0,Math.ceil((CD.at-now.getTime())/1000)),dd=Math.floor(s/86400);d.set('d',three?String(dd).padStart(3,'0'):pad(dd));d.set('h',pad(Math.floor(s%86400/3600)));d.set('m',pad(Math.floor(s%3600/60)));d.set('s',pad(s%60))};
 };
 

@@ -23,6 +23,7 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 - **Time left in the tab title** – e.g. `04:59 · Timer`
 - **Multiple timers** – run several labelled timers at once on the Timer page
 - **Share a countdown** – copy a link that opens the same countdown for anyone
+- **Your own dates + public holidays by country** – save dates (one-off or yearly) and optionally show public holidays for a country you pick, loaded live from [Nager.Date](https://date.nager.at)
 - **Hourly chime and spoken time** – a chime and/or a voice that says the time on the hour (press `S` to hear it any time)
 - **Night dimming** – dims the screen between the hours you choose
 - **Export CSV** – stopwatch laps and study stats
