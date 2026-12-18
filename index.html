@@ -501,6 +501,7 @@ async function copyText(txt,msg){
 }
 function csvDownload(name,rows){
   const csv=rows.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(dl=>{if(!dl)return copyText(csv,'CSV copied');return dl.save({filename:name,data:csv}).then(()=>toast('Saved '+name),()=>{})}).catch(()=>copyText(csv,'CSV copied'));return csv}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+name)}catch(e){copyText(csv,'CSV copied')}
   return csv;
 }
