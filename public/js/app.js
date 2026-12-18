@@ -674,6 +674,29 @@ $('#sheet').addEventListener('click',e=>{if(e.target.classList.contains('scrim')
 const TH={dark:['#000','#101010','#dbdbdb'],light:['#f5f5f7','#fff','#000'],midnight:['#070b16','#121b30','#e3e9ff'],sand:['#f1ece3','#fffdf8','#2b2620']};
 const ACCENTS=[['Theme default (auto)',''],['Red','#ff453a'],['Orange','#ff9f0a'],['Yellow','#e6b800'],['Green','#30d158'],['Teal','#14b8b8'],['Indigo','#5e5ce6'],['Purple','#bf5af2'],['Pink','#ff375f'],['Graphite','#8e8e93']];
 let settingsMoreOpen=false;
+/* Expand/collapse a <details> with a height + fade animation, then bring the new content into view. */
+function smoothDetails(det,onChange){
+  const sum=det.querySelector('summary'),inner=det.querySelector('.moreinner');let anim=null;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sum.addEventListener('click',e=>{
+    e.preventDefault();if(anim)anim.cancel();
+    const opening=!det.open||det.classList.contains('closing');
+    if(reduce){det.open=opening;onChange&&onChange(opening);return}
+    if(opening){
+      det.classList.remove('closing');det.open=true;onChange&&onChange(true);
+      const h=inner.scrollHeight;
+      anim=inner.animate([{height:'0px',opacity:0,transform:'translateY(-6px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:Math.min(520,240+h/6),easing:'cubic-bezier(.2,.8,.2,1)'});
+      anim.onfinish=()=>{anim=null};
+      const sheet=det.closest('.sheet');
+      if(sheet){const from=sheet.scrollTop,to=sum.getBoundingClientRect().top-sheet.getBoundingClientRect().top+from-16,t0=performance.now(),dur=520,ease=t=>1-Math.pow(1-t,3);
+        (function step(now){const k=Math.min(1,(now-t0)/dur);sheet.scrollTop=from+(to-from)*ease(k);if(k<1&&det.open)requestAnimationFrame(step)})(t0)}
+    }else{
+      det.classList.add('closing');const h=inner.offsetHeight;
+      anim=inner.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(380,200+h/10),easing:'cubic-bezier(.4,0,.2,1)'});
+      anim.onfinish=()=>{anim=null;det.open=false;det.classList.remove('closing');onChange&&onChange(false)};
+    }
+  });
+}
 function openSettings(){
   const p=D.page,tg=(k,lb,obj='S')=>`<label class="it"><span>${lb}</span><input type="checkbox" class="sw" data-t="${obj}.${k}" ${(obj==='S'?S:SS)[k]?'checked':''}></label>`;
   const stp=(k,lb,mn,mx)=>`<div class="it"><span>${lb}</span><div class="stp"><button data-st="${k}" data-d="-1" data-mn="${mn}" data-mx="${mx}">−</button><b id="st_${k}">${SS[k]}</b><button data-st="${k}" data-d="1" data-mn="${mn}" data-mx="${mx}">+</button></div></div>`;
@@ -699,10 +722,10 @@ function openSettings(){
    <div class="sec">Theme</div><div class="sws sm" id="sth">${Object.entries(TH).map(([k,c])=>`<button class="swo${S.theme===k?' on':''}" data-th="${k}"><i style="background:${c[0]}"><span style="background:${c[1]};color:${c[2]};box-shadow:0 4px 10px rgba(0,0,0,.18)">12</span></i>${{dark:'Dark',light:'Light',midnight:'Midnight',sand:'Sand'}[k]}</button>`).join('')}</div>
    <div class="sec">Color</div><div class="acc" id="sacc">${ACCENTS.map(([n,c])=>`<button data-ac="${c}" class="${(S.accent||'')===c?'on':''}" style="--c:${c||'var(--accent-def)'}" aria-label="${n}" title="${n}">${c?'':'<b class="auto">A</b>'}</button>`).join('')}<label class="${S.accent&&!ACCENTS.some(a=>a[1]===S.accent)?'on':''}" title="Custom color"><input type="color" id="sacx" value="${S.accent||'#2f7cf6'}" aria-label="Custom color"></label></div>
    ${main_}
-   <details class="moreset" ${settingsMoreOpen?'open':''}><summary>More settings</summary>${more}${general}
+   <details class="moreset" ${settingsMoreOpen?'open':''}><summary>More settings</summary><div class="moreinner">${more}${general}
    <div class="grp" style="margin-top:12px"><div class="it"><span>Tips for getting started</span><button class="btn" id="tipsb" style="min-height:34px;padding:0 16px;font-size:14px">Show</button></div></div>
-   <button class="btn" id="sreset2" style="width:100%;margin-top:18px">Reset to Defaults</button></details>`);
-  $('#sheetBody details.moreset').addEventListener('toggle',e=>{settingsMoreOpen=e.target.open});
+   <button class="btn" id="sreset2" style="width:100%;margin-top:18px">Reset to Defaults</button></div></details>`);
+  smoothDetails($('#sheetBody details.moreset'),open=>{settingsMoreOpen=open});
   const B=$('#sheetBody');
   B.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.ac!==undefined){S.accent=b.dataset.ac;applyTheme();save();$$('#sacc button,#sacc label').forEach(x=>x.classList.toggle('on',x===b))}
