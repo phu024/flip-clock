@@ -555,7 +555,7 @@ R.countdown=()=>{
    <div class="hcrow"><label for="hcsel">Public holidays for</label><select id="hcsel" class="inp"><option value="">None – only my dates</option></select></div>
    <p class="hnote" id="hnote" style="display:none"></p>
    <table class="hol"><thead><tr><th>Name</th><th>Date</th><th>Days left</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="holb"></tbody></table>
-   <p class="hnote">Holiday data from <a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>. Not every country is available — Thailand, for example, isn't. Add those dates as your own.</p></div></div>`;
+   <p class="hnote">Holiday data from <a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>. Not every country is available; add missing dates as your own.</p></div></div>`;
   const big=()=>{const s=Math.max(0,Math.ceil((CD.at-Date.now())/1000));return Math.floor(s/86400)>99};
   let three=big();
   const mk=()=>Display($('#dcd'),[{k:'d',wf:three?1.12:.85,lab:'Days'},{k:'h',wf:.85,lab:'Hours'},{k:'m',wf:.85,lab:'Minutes'},{k:'s',wf:.85,lab:'Seconds'}]);
