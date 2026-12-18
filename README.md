@@ -15,12 +15,24 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 - **Alarm** – multiple alarms, repeat days, snooze and 7 alarm sounds
 - **World Clock** – times around the world with sunrise and sunset
 
+### Extras
+
+- **Install as an app (PWA)** – add it to your home screen or install it on your computer, and it works offline
+- **Keep screen on** – stops the screen from sleeping while the clock is open
+- **Desktop notifications** – get notified when a timer, study session or alarm ends, even in another tab
+- **Time left in the tab title** – e.g. `04:59 · Timer`
+- **Multiple timers** – run several labelled timers at once on the Timer page
+- **Share a countdown** – copy a link that opens the same countdown for anyone
+- **Hourly chime and spoken time** – a chime and/or a voice that says the time on the hour (press `S` to hear it any time)
+- **Night dimming** – dims the screen between the hours you choose
+- **Export CSV** – stopwatch laps and study stats
+
 Settings: theme (Dark / Light / Midnight / Sand), flip style, layout, size, corner radius, and 12/24-hour time.
 
-Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause.
+Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause, `S` speak the time.
 
 ## Run locally
 
-Download `index.html` and double-click it to open. Your settings are saved in the browser's localStorage.
+Download `index.html` and double-click it to open. (Installing as an app and offline mode only work when it is served over HTTPS, such as on GitHub Pages.) Your settings are saved in the browser's localStorage.
 
 > Alarms and alert sounds only work while the page is open, and you need to click the page once before the browser allows sound to play.
