@@ -12,7 +12,7 @@ body[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--surface-
 body[data-theme=midnight]{--bg:#070b16;--surface:#0f1626;--surface-2:#172036;--surface-3:#202b45;--fill:rgba(160,180,255,.09);--fill-strong:rgba(160,180,255,.16);--sep:rgba(160,180,255,.12);--text:#eef1fb;--text-2:rgba(225,230,250,.72);--text-3:rgba(225,230,250,.56);--accent:#5e9bff;--pbg:#eef1fb;--pfg:#070b16;--glass:rgba(20,28,48,.76);--fcard:#121b30;--ftop:#152039;--dig:#e3e9ff;--fold:#03050b;--meta:rgba(200,210,240,.62);--fshadow:0 12px 30px rgba(0,0,0,.45),0 4px 8px rgba(0,0,0,.3);--hl:rgba(200,215,255,.07);--colon:rgba(200,210,240,.5);--off:rgba(140,155,200,.3)}
 body[data-theme=sand]{color-scheme:light;--bg:#f1ece3;--surface:#fbf8f2;--surface-2:#efe9de;--surface-3:#e5ddcf;--fill:rgba(70,50,20,.06);--fill-strong:rgba(70,50,20,.1);--sep:rgba(70,50,20,.1);--text:#2b2620;--text-2:rgba(43,38,32,.84);--text-3:rgba(43,38,32,.6);--accent:#005fc4;--pbg:#2b2620;--pfg:#fbf8f2;--glass:rgba(251,248,242,.82);--fcard:#fffdf8;--ftop:#fffdf8;--dig:#2b2620;--fold:#d6cab3;--meta:rgba(90,80,65,.85);--fshadow:0 12px 30px rgba(80,60,30,.1),0 4px 8px rgba(80,60,30,.06);--hl:rgba(255,255,255,.6);--colon:rgba(90,80,65,.5);--off:#e2dacb}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:110px;transition:background .3s}
+body{margin:0;transition:background-color .35s ease,color .35s ease;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:110px;transition:background .3s}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -30,7 +30,7 @@ header.scrolled{border-bottom-color:var(--sep)}
 .hb{width:40px;height:40px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--text-2);position:relative}
 .hb:hover{background:var(--fill);color:var(--text)}
 #tabbar{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:2px;padding:5px;border-radius:22px;background:var(--glass);backdrop-filter:saturate(1.8) blur(24px);-webkit-backdrop-filter:saturate(1.8) blur(24px);border:1px solid var(--sep);box-shadow:0 10px 40px rgba(0,0,0,.25)}
-#tabbar button{border:0;background:none;min-width:62px;padding:0 8px;white-space:nowrap;height:50px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-2);font-size:10.5px}
+#tabbar button{transition:background-color .25s ease,color .25s ease,transform .15s ease;border:0;background:none;min-width:62px;padding:0 8px;white-space:nowrap;height:50px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-2);font-size:10.5px}
 #tabbar button.on{background:var(--fill-strong);color:var(--accent)}
 #tabbar button:hover:not(.on){color:var(--text)}
 @media(max-width:560px){#tabbar button span{display:none}#tabbar button{width:50px;height:46px}#tabbar button svg{width:22px;height:22px}}
@@ -43,7 +43,7 @@ header.scrolled{border-bottom-color:var(--sep)}
 </header>
 
 <style>
-.screen{height:calc(100dvh - 58px - 96px);min-height:380px;display:flex;flex-direction:column;align-items:center;padding:8px 16px 0}
+.screen{animation:pin .35s ease both;height:calc(100dvh - 58px - 96px);min-height:380px;display:flex;flex-direction:column;align-items:center;padding:8px 16px 0}
 .stage{flex:1;width:100%;position:relative;min-height:140px}
 .disp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--ch,100px)*.07)}
 .disp.v{flex-direction:column}
@@ -53,17 +53,20 @@ header.scrolled{border-bottom-color:var(--sep)}
 .card.sm{transform:translateY(calc((var(--ch) - var(--h)) / 2))}
 .disp.v .card.sm{transform:none}
 .fc{position:absolute;inset:0;border-radius:inherit;perspective:calc(var(--h)*6)}
-.hal{position:absolute;left:0;right:0;height:calc(50% - var(--g,.5px));overflow:hidden;background:var(--fcard);box-shadow:inset 0 1px 1px var(--hl);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hal{transition:background-color .35s ease;position:absolute;left:0;right:0;height:calc(50% - var(--g,.5px));overflow:hidden;background:var(--fcard);box-shadow:inset 0 1px 1px var(--hl);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .hal b{position:absolute;left:0;right:0;height:var(--h);line-height:var(--h);text-align:center;font-weight:600}
 .hal.t{top:0;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .hal.t b{top:0}
 .hal.b{bottom:0;border-radius:inherit;border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
 .hal.b b{bottom:0}
 .flap{z-index:2}
-.flap.t{transform-origin:50% calc(100% + var(--g,.5px));animation:ft var(--fd,250ms) ease-in forwards}
-.flap.b{transform-origin:50% calc(var(--g,.5px) * -1);transform:rotateX(90deg);animation:fb var(--fd,250ms) ease-out var(--fd,250ms) forwards}
-@keyframes ft{to{transform:rotateX(-90deg)}}
-@keyframes fb{to{transform:rotateX(0)}}
+.flap{will-change:transform;transform:translateZ(0)}
+.flap.t{transform-origin:50% calc(100% + var(--g,.5px));animation:ft var(--fd,300ms) cubic-bezier(.45,.05,.75,.35) forwards}
+.flap.b{transform-origin:50% calc(var(--g,.5px) * -1);transform:rotateX(90deg);animation:fb calc(var(--fd,300ms) * 1.15) cubic-bezier(.2,.75,.3,1.12) var(--fd,300ms) forwards}
+.below{animation:pin .45s ease both}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ft{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fb{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 body[data-flip=standard] .hal.t{background:linear-gradient(180deg,var(--ftop),var(--fcard))}
 .flap.t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.25));animation:sh var(--fd) ease-in forwards}
 .flap.b::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25);animation:sh2 var(--fd) ease-out var(--fd) forwards}
@@ -95,7 +98,7 @@ body.fs .screen{height:100dvh}
 </style>
 
 <style>
-.btn{border:0;border-radius:999px;min-height:44px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:16px;background:var(--fill);color:var(--text);transition:transform .1s,opacity .2s}
+.btn{transition:background-color .25s ease,color .25s ease,opacity .25s ease,transform .12s ease;border:0;border-radius:999px;min-height:44px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:16px;background:var(--fill);color:var(--text);transition:transform .1s,opacity .2s}
 .btn:active{transform:scale(.97)}
 .btn.p{background:var(--pbg);color:var(--pfg);min-width:122px}
 .btn:disabled{opacity:.4;cursor:default}
@@ -104,12 +107,12 @@ body.fs .screen{height:100dvh}
 .ctl{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:12px 0 14px}
 .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:none;border-radius:9px;padding:6px 14px;min-height:36px;display:flex;align-items:center;gap:7px;color:var(--text-2);font-size:14px}
+.seg button{transition:background-color .25s ease,color .25s ease,box-shadow .25s ease;border:0;background:none;border-radius:9px;padding:6px 14px;min-height:36px;display:flex;align-items:center;gap:7px;color:var(--text-2);font-size:14px}
 .seg button svg{width:17px;height:17px}
 .seg button.on{background:var(--surface-3);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:min(640px,100%)}
 @media(max-width:600px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.chip{border:1px solid var(--sep);background:none;border-radius:999px;min-height:34px;padding:0 8px;font-size:13px;color:var(--text-2);white-space:nowrap}
+.chip{transition:background-color .2s ease,color .2s ease,border-color .2s ease;border:1px solid var(--sep);background:none;border-radius:999px;min-height:34px;padding:0 8px;font-size:13px;color:var(--text-2);white-space:nowrap}
 .chip:hover{color:var(--text);background:var(--fill)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .boxes{display:flex;gap:8px;align-items:flex-start}
@@ -374,14 +377,15 @@ function sunTimes(lat,lon,d){
 /* ---------------- flip cards & displays ---------------- */
 function mkHal(c,txt,flap){const d=document.createElement('div');d.className='hal '+c+(flap?' flap':'');const b=document.createElement('b');b.textContent=txt;d.append(b);return d}
 function Flip(fc){
-  const tb=fc.querySelector('.t b'),bb=fc.querySelector('.b b');let v=null,fl=null;
+  const tb=fc.querySelector('.t b'),bb=fc.querySelector('.b b');let v=null,fl=null,last=0;
+  const done=()=>{if(!fl)return;clearTimeout(fl.t);bb.textContent=v;fl.a.remove();fl.b.remove();fl=null};
   return{set(nv){
-    if(nv===v)return;const old=v;v=nv;
-    if(fl){clearTimeout(fl.t);fl.a.remove();fl.b.remove();fl=null}
-    if(old===null||document.hidden){tb.textContent=bb.textContent=nv;return}
-    tb.textContent=nv;bb.textContent=old;
+    if(nv===v)return;const old=v,now=performance.now(),fast=now-last<700;v=nv;last=now;
+    if(old===null||document.hidden||fast){done();tb.textContent=bb.textContent=nv;return}
+    done();tb.textContent=nv;bb.textContent=old;
     const a=mkHal('t',old,1),b=mkHal('b',nv,1);fc.append(a,b);
-    fl={a,b,t:setTimeout(()=>{bb.textContent=nv;a.remove();b.remove();fl=null},640)};
+    b.addEventListener('animationend',e=>{if(e.target===b&&fl&&fl.b===b)done()});
+    fl={a,b,t:setTimeout(done,1200)};
   },reset(){v=null}};
 }
 const FC='<div class="fc"><div class="hal t"><b></b></div><div class="hal b"><b></b></div></div>';
@@ -459,7 +463,7 @@ function renderShell(){
 function applyTheme(){
   document.body.dataset.theme=S.theme;document.body.dataset.flip=S.flip;
   document.body.style.setProperty('--rr',(S.radius/280).toFixed(4));
-  document.body.style.setProperty('--fd','300ms');
+  document.body.style.setProperty('--fd','280ms');
   const light=S.theme==='light'||S.theme==='sand';
   $('#themeBtn').innerHTML=I(light?'moon':'sun');$('#themeBtn').setAttribute('aria-label',light?'Switch to Dark Theme':'Switch to Light Theme');
   const m=document.querySelector('meta[name=theme-color]');
@@ -507,14 +511,15 @@ R.clock=()=>{
   const d=Display($('#dc'),clockSpec());DISP=[d];
   $('#hcg').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const z=a.dataset.z;if(!D.cities.includes(z))D.cities.push(z);D.wsel=z;save();go('time')};
   $('#allc').onclick=e=>{e.preventDefault();D.wsel='';go('time')};
-  return now=>{updClock(d,now);$$('#hcg a').forEach(a=>{const s=a.lastChild,x=fmtT(tzDate(a.dataset.z,now));if(s.textContent!==x)s.textContent=x})};
+  let ls=-1;return now=>{updClock(d,now);if(now.getSeconds()===ls)return;ls=now.getSeconds();$$('#hcg a').forEach(a=>{const s=a.lastChild,x=fmtT(tzDate(a.dataset.z,now));if(s.textContent!==x)s.textContent=x})};
 };
 /* ---- world ---- */
 R.time=()=>{
   main.innerHTML=`<section class="screen"><div class="wh"><h1 id="wt"></h1><p id="ws"></p><p id="wsun"></p></div><div class="stage"><div class="disp" id="dw"></div></div>
   <div class="wrow"><button class="tb" id="wadd" aria-label="${'Add city'}">${I('plus')}</button><button class="tb${D.wedit?' on':''}" id="wed" aria-label="${'Edit'}">${I('pencil')}</button><button class="tb" id="wloc" aria-label="${'Your time'}">${I('clock')}</button><span class="vl"></span><div class="wchips" id="wch"></div></div></section>`;
   const d=Display($('#dw'),clockSpec());DISP=[d];
-  const chips=()=>{
+  let lastS=-1;
+  const chips=()=>{lastS=-1;
     const list=['',...D.cities];
     $('#wch').innerHTML=list.map(z=>`<button class="wc${(D.wsel||'')===z?' on':''}" data-z="${z}"><b>${z?esc(cname(z)):'Your Time'}</b><small></small>${D.wedit&&z?'<span class="rm">×</span>':''}</button>`).join('');
   };
@@ -537,6 +542,7 @@ R.time=()=>{
       if(c){const tz=tzDate(z,now),st=sunTimes(c[3],c[4],tz);if(st){const f=ms=>fmtT(tzDate(z,new Date(ms)));sun=`↑ ${f(st[0])}  ↓ ${f(st[1])}`}}
       $('#wsun').textContent=sun;
     }
+    if(now.getSeconds()===lastS)return;lastS=now.getSeconds();
     $$('#wch .wc').forEach(b=>{const zz=b.dataset.z,s=b.querySelector('small');let x;
       if(!zz)x=fmtT(now);else{const df=(offMin(zz,now)+now.getTimezoneOffset())/60;x=fmtT(tzDate(zz,now))+'  '+(df===0?'±0':(df>0?'+':'−')+Math.abs(df))+' '+'hr'}
       if(s.textContent!==x)s.textContent=x});
@@ -617,7 +623,6 @@ R.study=()=>{
     const rem=ST.run?ST.end-now.getTime():ST.rem,s=Math.max(0,Math.ceil(rem/1000));
     d.set('m',pad(Math.floor(s/60)));d.set('s',pad(s%60));
     $('#pbar i').style.width=(100-rem/stLen(ST.mode)*100).toFixed(2)+'%';
-    const dw=$('#ds');$('#pbar').style.setProperty('--pw',(dw.scrollWidth? [...dw.children].reduce((a,c)=>a+c.offsetWidth,0)+40:360)+'px');
   };
 };
 
@@ -827,7 +832,8 @@ addEventListener('keydown',e=>{
 renderShell();applyTheme();
 const h0=location.hash.slice(1);show(PT[h0]?h0:D.page||'clock',true);
 if(document.fonts)document.fonts.ready.then(fitAll);
-setInterval(tick,40);
+let lastF=0;(function loop(t){if(D.page==='stopwatch'||t-lastF>=45){lastF=t;tick()}requestAnimationFrame(loop)})(0);
+setInterval(()=>{if(document.hidden)tick()},500);
 document.addEventListener('visibilitychange',tick);
 }
 </script>
