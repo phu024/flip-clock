@@ -1,27 +1,27 @@
 # Flip Clock
 
-นาฬิกาพลิกออนไลน์ (flip clock) ในไฟล์ HTML ไฟล์เดียว ไม่ต้องติดตั้งอะไร เปิดในเบราว์เซอร์ได้เลย
+An online flip clock in a single HTML file. Nothing to install — just open it in a browser.
 
-ภาษาเริ่มต้นเป็นภาษาอังกฤษ เปลี่ยนเป็นภาษาไทยได้จากปุ่มรูปลูกโลกมุมขวาบน
+**Live site:** https://phu024.github.io/flip-clock/
 
-**ดูเว็บ:** https://phu024.github.io/flip-clock/
+The default language is English. You can switch to Thai with the globe button in the top-right corner.
 
-## มีอะไรบ้าง
+## Features
 
-- **นาฬิกา** – การ์ดชั่วโมงและนาทีแบบพลิก พร้อมวันที่ ชื่อวัน AM/PM และวินาที
-- **อ่านหนังสือ** – Pomodoro (ทำงาน / พักสั้น / พักยาว) รายการงาน เป้าหมายรายวัน และกราฟ 7 วัน
-- **ตั้งเวลา** – ปุ่มสำเร็จรูป 15 วินาที–60 นาที หรือกำหนดเอง
-- **จับเวลา** – ละเอียดถึง 1/100 วินาที พร้อมบันทึกรอบ
-- **นับถอยหลัง** – ถึงวันเวลาที่เลือก มีวันหยุดสำเร็จรูป
-- **นาฬิกาปลุก** – ตั้งได้หลายเวลา เลือกวันที่ปลุกซ้ำ เลื่อนปลุกได้ เสียง 7 แบบ
-- **นาฬิกาโลก** – เวลาเมืองต่าง ๆ พร้อมเวลาพระอาทิตย์ขึ้น–ตก
+- **Clock** – flipping hour and minute cards with the date, weekday, AM/PM and seconds
+- **Study** – Pomodoro timer (work / short break / long break) with tasks, a daily goal and a 7-day chart
+- **Timer** – presets from 15 seconds to 60 minutes, or set your own
+- **Stopwatch** – accurate to 1/100 of a second, with laps
+- **Countdown** – count down to any date and time, with holiday presets
+- **Alarm** – multiple alarms, repeat days, snooze and 7 alarm sounds
+- **World Clock** – times around the world with sunrise and sunset
 
-ตั้งค่าได้: ธีม (มืด / สว่าง / เที่ยงคืน / ทราย), สไตล์การพลิก, เลย์เอาต์, ขนาด, ความโค้งมุม, 12/24 ชั่วโมง และภาษาไทย / English
+Settings: theme (Dark / Light / Midnight / Sand), flip style, layout, size, corner radius, 12/24-hour time, and English / Thai.
 
-ปุ่มลัด: `F` เต็มจอ, `Esc` ออก, `Space` เริ่ม/หยุด
+Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause.
 
-## ใช้งานบนเครื่อง
+## Run locally
 
-ดาวน์โหลด `index.html` แล้วดับเบิลคลิกเปิด ค่าที่ตั้งไว้จะเก็บใน localStorage ของเบราว์เซอร์
+Download `index.html` and double-click it to open. Your settings are saved in the browser's localStorage.
 
-> นาฬิกาปลุกและเสียงเตือนทำงานเฉพาะตอนเปิดหน้าเว็บค้างไว้ และต้องคลิกที่หน้าสักครั้งก่อนเสียงจึงจะดังได้
+> Alarms and alert sounds only work while the page is open, and you need to click the page once before the browser allows sound to play.
