@@ -679,21 +679,21 @@ function smoothDetails(det,onChange){
   const sum=det.querySelector('summary'),inner=det.querySelector('.moreinner');let anim=null;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   sum.addEventListener('click',e=>{
-    e.preventDefault();if(anim)anim.cancel();
+    e.preventDefault();if(anim)anim.cancel();inner.classList.add('anim');const done=()=>inner.classList.remove('anim');
     const opening=!det.open||det.classList.contains('closing');
-    if(reduce){det.open=opening;onChange&&onChange(opening);return}
+    if(reduce){done();det.open=opening;onChange&&onChange(opening);return}
     if(opening){
       det.classList.remove('closing');det.open=true;onChange&&onChange(true);
       const h=inner.scrollHeight;
       anim=inner.animate([{height:'0px',opacity:0,transform:'translateY(-6px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:Math.min(520,240+h/6),easing:'cubic-bezier(.2,.8,.2,1)'});
-      anim.onfinish=()=>{anim=null};
+      anim.onfinish=()=>{anim=null;done()};
       const sheet=det.closest('.sheet');
       if(sheet){const from=sheet.scrollTop,to=sum.getBoundingClientRect().top-sheet.getBoundingClientRect().top+from-16,t0=performance.now(),dur=520,ease=t=>1-Math.pow(1-t,3);
         (function step(now){const k=Math.min(1,(now-t0)/dur);sheet.scrollTop=from+(to-from)*ease(k);if(k<1&&det.open)requestAnimationFrame(step)})(t0)}
     }else{
       det.classList.add('closing');const h=inner.offsetHeight;
       anim=inner.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(380,200+h/10),easing:'cubic-bezier(.4,0,.2,1)'});
-      anim.onfinish=()=>{anim=null;det.open=false;det.classList.remove('closing');onChange&&onChange(false)};
+      anim.onfinish=()=>{anim=null;done();det.open=false;det.classList.remove('closing');onChange&&onChange(false)};
     }
   });
 }

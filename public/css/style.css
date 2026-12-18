@@ -353,7 +353,7 @@ details.moreset>summary::-webkit-details-marker{display:none}
 details.moreset>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-right:6px}
 details.moreset[open]:not(.closing)>summary::after{transform:rotate(-135deg)}
 details.moreset>summary::after{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.moreinner{overflow:hidden}
+.moreinner.anim{overflow:hidden}
 .sws.sm .swo>i{aspect-ratio:1.5/1;border-radius:12px}
 .sws.sm .swo>i>span{width:34%;font-size:13px;border-radius:5px}
 .sws.three.sm .swo>i{aspect-ratio:2/1}
