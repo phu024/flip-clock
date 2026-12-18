@@ -36,3 +36,7 @@ Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause, `S` speak t
 Download `index.html` and double-click it to open. (Installing as an app and offline mode only work when it is served over HTTPS, such as on GitHub Pages.) Your settings are saved in the browser's localStorage.
 
 > Alarms and alert sounds only work while the page is open, and you need to click the page once before the browser allows sound to play.
+
+## Credits
+
+Icons from [Lucide](https://lucide.dev) (ISC License). See `THIRD_PARTY_NOTICES.md`.
