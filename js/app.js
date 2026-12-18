@@ -233,6 +233,18 @@ function openAmb(){
   B.oninput=e=>{if(e.target.id==='ambv'){S.ambVol=+e.target.value;$('#ambvo').value=S.ambVol+'%';save();if(amb)amb.g.gain.setTargetAtTime(S.ambVol/100*.6,AC.currentTime,.1)}};
   B.onchange=e=>{if(e.target.id==='amba'){S.ambAuto=e.target.checked;save();ambSync()}};
 }
+/* first-run tips */
+function openTips(){
+  const tips=[['clock','Pick a tool','Use the bar at the bottom: clock, study timer, timer, stopwatch, countdown and alarm.'],
+    ['timer','Tap the numbers','On Timer, Study, Countdown and Alarm, tap the big numbers to set a time.'],
+    ['fs','Go fullscreen','Double-tap the clock, or press F. Double-tap again (or Esc) to leave.'],
+    ['gear','Make it yours','Settings has themes, colors, flip styles and sounds.']];
+  openSheet(`<div class="shd"><h3>Welcome to Flip Clock</h3><button data-close>${I('x')}</button></div>
+   <ul class="tips">${tips.map(([i,h,t])=>`<li><span class="ti">${I(i)}</span><div><b>${h}</b><p>${t}</p></div></li>`).join('')}</ul>
+   <p class="empty" style="text-align:left;padding:4px 2px 0;font-size:13px">On a computer, press <kbd>?</kbd> for keyboard shortcuts.</p>
+   <button class="btn p" data-close style="width:100%;margin-top:16px">Got it</button>`);
+  S.tipsSeen=true;save();
+}
 /* keyboard shortcuts help */
 const KEYS=[['Space','Start / pause (Study, Timer, Stopwatch)'],['R','Reset (Study, Timer, Stopwatch)'],['L','Lap (Stopwatch)'],['1 – 6','Go to Clock, Study, Timer, Stopwatch, Countdown, Alarm'],['W','World clock'],['F','Fullscreen'],['T','Switch light / dark theme'],['S','Speak the time'],[',','Settings'],['?','Show this list'],['Esc','Close / exit fullscreen / stop alarm']];
 function openKeys(){openSheet(`<div class="shd"><h3>Keyboard shortcuts</h3><button data-close>${I('x')}</button></div><div class="grp" style="margin-top:10px">${KEYS.map(([k,d])=>`<div class="it"><span>${d}</span><kbd>${k}</kbd></div>`).join('')}</div>`)}
@@ -312,6 +324,15 @@ document.addEventListener('dblclick',e=>{if(document.body.classList.contains('fs
 document.addEventListener('touchend',()=>{const n=Date.now();if(n-lastTap<320&&document.body.classList.contains('fs'))exitFs();lastTap=n});
 
 /* ---------------- pages ---------------- */
+function tapEdit(stage,label,fn){
+  stage.classList.add('tap');
+  const b=document.createElement('button');b.className='sr edit-btn';b.textContent=label;b.addEventListener('click',e=>{e.stopPropagation();fn()});stage.append(b);
+  let t=0;stage.addEventListener('click',e=>{if(e.target===b)return;clearTimeout(t);t=setTimeout(fn,260)});
+  stage.addEventListener('dblclick',()=>clearTimeout(t));
+}
+function timeInputs(h,m,sx){const f=(u,v,mx,l)=>`<label class="tbox"><input type="number" inputmode="numeric" data-u="${u}" min="0" max="${mx}" value="${pad(v)}" aria-label="${l}"><small>${l}</small></label>`;return f('h',h,99,'Hours')+'<span>:</span>'+f('m',m,59,'Minutes')+'<span>:</span>'+f('s',sx,59,'Seconds')}
+function readTime(root){const g=u=>{const i=root.querySelector(`input[data-u=${u}]`),mx=+i.max;return Math.min(mx,Math.max(0,Math.floor(+i.value||0)))};return g('h')*3600+g('m')*60+g('s')}
+const hint=t=>`<p class="taphint">${t}</p>`;
 let DISP=[],main=$('#main');
 function fitAll(){DISP.forEach(d=>d.fit())}
 const ro=new ResizeObserver(()=>fitAll());ro.observe(main);
@@ -410,7 +431,7 @@ R.study=()=>{
   <div class="stage"><div class="disp" id="ds"></div></div>
   <div class="ctl" style="position:relative;padding-top:4px"><div class="pbar" id="pbar"><i></i></div><div class="dots" id="sdots"></div>
   <div class="row" style="gap:14px"><button class="btn round" id="sreset" aria-label="${'Reset'}">${I('reset')}</button><button class="btn red" id="sgo" style="min-width:122px"></button><button class="btn round" id="sskip" aria-label="${'Skip'}">${I('skip')}</button></div>
-  <div class="today" id="stoday"></div><button class="mini-btn amb-btn" id="ambBtn"></button></div></section>
+  ${hint("Tap the time to change session lengths")}<div class="today" id="stoday"></div><button class="mini-btn amb-btn" id="ambBtn"></button></div></section>
   <div class="below">
    <div class="panel"><h2>${'Tasks'}</h2>
     <form class="tadd" id="tform"><input class="inp" id="tin" maxlength="80" placeholder="${'Add a task...'}"><button type="button" class="est" id="test">${I('timer')}<span>1</span></button><button class="add" aria-label="${'Add'}">${I('plus')}</button></form>
@@ -442,6 +463,18 @@ R.study=()=>{
     $('#bars').innerHTML=`<i class="gl" style="bottom:calc(${SS.goal/mx} * (100% - 28px) + 28px)"></i>`+days.map((x,i)=>{const n=(D.hist[dkey(x)]||{}).n||0;return `<div class="${i===6?'now':''}" title="${n}"><span style="height:calc(100% - 28px)"><i style="height:${n/mx*100}%"></i></span><small>${dn[x.getDay()]}</small></div>`}).join('');
   };
   R._study=ui;ui();ambSync();
+  tapEdit($('#ds').parentElement,'Change session lengths',()=>{
+    if(ST.run){toast('Pause the session to change it');return}
+    const row=(k,l,mx)=>`<div class="it"><span>${l}</span><div class="stp"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${l}">−</button><b id="sq_${k}">${SS[k]}</b><button type="button" data-k="${k}" data-d="1" aria-label="More ${l}">+</button></div></div>`;
+    openSheet(`<div class="shd"><h3>Session lengths</h3><button data-close>${I('x')}</button></div>
+     <div class="pre3" style="margin-top:8px">${[[25,5,15,'Classic'],[15,3,9,'Short'],[50,10,30,'Long']].map(a=>`<button data-p="${a.slice(0,3)}" class="${SS.work===a[0]&&SS.short===a[1]&&SS.long===a[2]?'on':''}">${a[3]}<br><small>${a.slice(0,3).join(' · ')}</small></button>`).join('')}</div>
+     <div class="sec">Minutes</div><div class="grp">${row('work','Work',180)}${row('short','Short break',60)}${row('long','Long break',90)}</div>
+     <button class="btn p" data-close style="width:100%;margin-top:18px">Done</button>`);
+    const B=$('#sheetBody');const lim={work:180,short:60,long:90};
+    B.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.k){const k=b.dataset.k;SS[k]=Math.min(lim[k],Math.max(1,SS[k]+ +b.dataset.d));$('#sq_'+k).textContent=SS[k];studyChanged(k);$$('#sheetBody .pre3 button').forEach(x=>x.classList.remove('on'))}
+      else if(b.dataset.p){const [w,sh,l]=b.dataset.p.split(',').map(Number);Object.assign(SS,{work:w,short:sh,long:l});studyChanged('work');['work','short','long'].forEach(k=>$('#sq_'+k).textContent=SS[k]);$$('#sheetBody .pre3 button').forEach(x=>x.classList.toggle('on',x===b))}};
+  });
   $('#ambBtn').onclick=openAmb;
   $('#smode').onclick=e=>{const b=e.target.closest('button');if(b){stSet(b.dataset.m);ui();tick()}};
   $('#sgo').onclick=()=>{unlock();if(ST.run){ST.rem=ST.end-Date.now();ST.run=false}else{ST.end=Date.now()+ST.rem;ST.run=true}save();ui();ambSync()};
@@ -463,12 +496,13 @@ R.study=()=>{
 /* ---- timer ---- */
 const TM=D.tm;
 const TPRE=[15,20,30,45,60,120,180,240,300,600,900,1200,1500,1800,2700,3600];
+const TQUICK=[60,180,300,600,900,1500,1800,3600];
 const tpl=s=>s<60?`${s} sec`:`${s/60} min`;
 R.timer=()=>{
   main.innerHTML=`<section class="screen"><div class="stage"><div class="disp" id="dt"></div></div>
   <div class="ctl"><div class="row" style="gap:14px"><button class="btn" id="treset" style="min-width:122px">${I('reset')}${'Reset'}</button><button class="btn p" id="tgo"></button></div>
-  <div class="chips" id="tpre">${TPRE.map(s=>`<button class="chip" data-s="${s}">${tpl(s)}</button>`).join('')}</div>
-  <div class="boxes"><label class="box"><input type="number" id="th" min="0" max="99" inputmode="numeric"><small>${'Hours'}</small></label><span>:</span><label class="box"><input type="number" id="tmi" min="0" max="59" inputmode="numeric"><small>${'Minutes'}</small></label><span>:</span><label class="box"><input type="number" id="tse" min="0" max="59" inputmode="numeric"><small>${'Seconds'}</small></label></div></div></section>
+  <div class="chips" id="tpre">${TQUICK.map(s=>`<button class="chip" data-s="${s}">${tpl(s)}</button>`).join('')}</div>
+  ${hint('Tap the time to set your own')}</div></section>
   <div class="below"><div class="panel"><h2>More timers<small>Run several at once</small></h2>
    <form class="mtf" id="mtf"><input class="inp" id="mtl" maxlength="30" placeholder="Label, e.g. Eggs"><div class="boxes"><label class="box"><input type="number" id="mth" min="0" max="99" value="0" inputmode="numeric" aria-label="Hours"></label><span>:</span><label class="box"><input type="number" id="mtm" min="0" max="59" value="10" inputmode="numeric" aria-label="Minutes"></label><span>:</span><label class="box"><input type="number" id="mts" min="0" max="59" value="0" inputmode="numeric" aria-label="Seconds"></label></div><button class="add" aria-label="Add timer">${I('plus')}</button></form>
    <ul class="mtl" id="mtlist"></ul></div></div>`;
@@ -477,12 +511,24 @@ R.timer=()=>{
     $$('#tpre .chip').forEach(c=>c.classList.toggle('on',+c.dataset.s===TM.sel));
     $('#tgo').innerHTML=TM.run?I('pause')+'Pause':I('play')+(TM.rem<TM.total&&TM.rem>0?'Resume':'Start');
     $('#treset').disabled=!TM.run&&TM.rem===TM.total;
-    const tt=Math.round(TM.total/1000);$('#th').value=Math.floor(tt/3600);$('#tmi').value=Math.floor(tt%3600/60);$('#tse').value=tt%60;
-    $$('.boxes input').forEach(i=>i.disabled=TM.run);
   };
   R._timer=ui;ui();
   $('#tpre').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;TM.sel=+b.dataset.s;TM.total=TM.rem=TM.sel*1000;TM.run=false;save();ui();tick()};
-  $$('.boxes input').forEach(i=>i.onchange=()=>{const h=Math.min(99,Math.max(0,+$('#th').value||0)),m=Math.min(59,Math.max(0,+$('#tmi').value||0)),s=Math.min(59,Math.max(0,+$('#tse').value||0));TM.total=TM.rem=(h*3600+m*60+s)*1000;TM.sel=TPRE.includes(TM.total/1000)?TM.total/1000:0;TM.run=false;save();ui();tick()});
+  const setTimer=(sec,start)=>{TM.total=TM.rem=sec*1000;TM.sel=TPRE.includes(sec)?sec:0;TM.run=false;if(start&&sec>0){unlock();TM.end=Date.now()+TM.rem;TM.run=true}save();ui();tick()};
+  const editTimer=()=>{
+    if(TM.run){toast('Pause the timer to change it');return}
+    const tt=Math.round(TM.total/1000);
+    openSheet(`<div class="shd"><h3>Set timer</h3><button data-close>${I('x')}</button></div>
+     <form id="tsf"><div class="bigin">${timeInputs(Math.floor(tt/3600),Math.floor(tt%3600/60),tt%60)}</div>
+     <div class="sec">Presets</div><div class="chips sheetchips">${TPRE.map(x=>`<button type="button" class="chip${x===TM.sel?' on':''}" data-s="${x}">${tpl(x)}</button>`).join('')}</div>
+     <div class="row" style="margin-top:18px"><button type="button" class="btn" id="tsset" style="flex:1">Set</button><button class="btn p" style="flex:1">${I('play')}Start</button></div></form>`);
+    const B=$('#sheetBody'),val=()=>readTime(B);
+    B.querySelector('.sheetchips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;setTimer(+c.dataset.s,true);closeSheet()};
+    $('#tsset').onclick=()=>{const v=val();if(!v){toast('Set a time first');return}setTimer(v,false);closeSheet()};
+    $('#tsf').onsubmit=e=>{e.preventDefault();const v=val();if(!v){toast('Set a time first');return}setTimer(v,true);closeSheet()};
+    setTimeout(()=>{const f=B.querySelector('input[data-u=m]');f&&f.focus();f&&f.select()},250);
+  };
+  tapEdit($('#dt').parentElement,'Set the timer',editTimer);R._editTimer=editTimer;
   $('#tgo').onclick=()=>{if(TM.run){TM.rem=TM.end-Date.now();TM.run=false}else{if(TM.rem<=0)TM.rem=TM.total;if(TM.rem<=0)return;TM.end=Date.now()+TM.rem;TM.run=true}save();ui()};
   $('#treset').onclick=()=>{TM.run=false;TM.rem=TM.total;save();ui();tick()};
   const mtRow=x=>`<li data-id="${x.id}"><span class="ml">${esc(x.l)}</span><span class="mt"></span><div class="ma"><button class="go" data-a="go" aria-label="${x.run?'Pause':'Start'}">${I(x.run?'pause':'play')}</button><button data-a="reset" aria-label="Reset">${I('reset')}</button><button data-a="del" aria-label="Delete">${I('trash')}</button></div><div class="mb"><i></i></div></li>`;
@@ -541,16 +587,8 @@ const hCountries=()=>hFetch('AvailableCountries','countries',7*864e5);
 const hHolidays=cc=>hFetch('NextPublicHolidays/'+encodeURIComponent(cc),'h_'+cc,12*36e5);
 R.countdown=()=>{
   main.innerHTML=`<section class="screen"><div class="cdh"><h2 id="cdt"></h2><p id="cdu"></p></div><div class="stage"><div class="disp" id="dcd"></div></div>
-  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><div class="row"><button class="btn" id="cdnew">${I('plus')}Create a countdown timer</button><button class="btn" id="cdshare">${I('share')}Share</button></div></div></section>
-  <div class="below"><div class="panel" id="cdp"><h2>Create a countdown timer</h2>
-   <form id="cdf"><div class="f2"><label><span class="fl">Date</span><input class="inp" type="date" id="cdd" required></label><label><span class="fl">Time</span><input class="inp" type="time" id="cdtm" required></label></div>
-   <label><span class="fl">Countdown name</span><input class="inp" id="cdn" maxlength="60" placeholder="Enter a name for your countdown"></label>
-   <div class="grp" style="margin-top:14px;background:var(--fill)"><label class="it"><span>Save to my dates</span><input type="checkbox" class="sw" id="cdsave" checked></label><label class="it"><span>Repeat every year</span><input type="checkbox" class="sw" id="cdyr"></label></div>
-   <button class="btn p" style="width:100%;margin-top:16px">Set Countdown</button></form>
-   <div class="sec" style="margin-top:24px">Preset countdowns</div>
-   <div class="psec">${I('cal')}Today</div><div class="pills"><button class="pill" data-q="mid">${I('moon2')}Midnight</button><button class="pill" data-q="noon">${I('noon')}Noon</button><button class="pill" data-q="eve">${I('eve')}Evening</button></div>
-   <div class="psec">${I('bolt')}Quick countdowns</div><div class="pills"><button class="pill" data-ms="300000">5 Minutes</button><button class="pill" data-ms="3600000">1 Hour</button><button class="pill" data-ms="86400000">1 Day</button></div>
-  </div>
+  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><div class="row"><button class="btn" id="cdnew">${I('plus')}New countdown</button><button class="btn" id="cdshare">${I('share')}Share</button></div></div></section>
+  <div class="below">
   <div class="panel"><h2>Upcoming dates</h2>
    <div class="hcrow"><label for="hcsel">Public holidays for</label><select id="hcsel" class="inp"><option value="">None – only my dates</option></select></div>
    <p class="hnote" id="hnote" style="display:none"></p>
@@ -568,7 +606,7 @@ R.countdown=()=>{
     for(const h of hlist){const [y,mo,dd]=String(h.date).split('-').map(Number),x=new Date(y,mo-1,dd);if(x>now)rows.push({x,name:h.name||h.localName||'Holiday',cc:h.countryCode||S.hc})}
     rows.sort((a,b)=>a.x-b.x);
     $('#holb').innerHTML=rows.length?rows.map((r,i)=>`<tr data-i="${i}" tabindex="0"><td>${esc(r.name)} <span class="tag">${r.mine?(r.yearly?'Mine · yearly':'Mine'):esc(r.cc)}</span></td><td>${fmtD(r.x)}</td><td>${Math.max(0,Math.ceil((r.x-now)/864e5))} days</td><td>${r.mine?`<button class="x" data-del="${r.mine}" aria-label="Delete ${esc(r.name)}">${I('trash')}</button>`:''}</td></tr>`).join('')
-      :`<tr><td colspan="4" class="empty">No upcoming dates yet. Create a countdown above with “Save to my dates” on${S.hc?'':', or pick a country to see its public holidays'}.</td></tr>`;
+      :`<tr><td colspan="4" class="empty">No upcoming dates yet. Tap “New countdown” and keep “Save to my dates” on${S.hc?'':', or pick a country to see its public holidays'}.</td></tr>`;
     table.rows=rows;
   };
   const note=t=>{const n=$('#hnote');n.textContent=t;n.style.display=t?'':'none'};
@@ -587,7 +625,7 @@ R.countdown=()=>{
     sel.value=S.hc||'';
   };
   const head=()=>{$('#cdt').textContent=cdTitle();$('#cdu').textContent='until '+new Date(CD.at).toLocaleString(LOC(),{dateStyle:'long',...(new Date(CD.at).getHours()||new Date(CD.at).getMinutes()?{timeStyle:'short'}:{})});
-    const x=new Date(CD.at);$('#cdd').value=dkey(x);$('#cdtm').value=pad(x.getHours())+':'+pad(x.getMinutes());table()};
+    table()};
   const setTo=(at,title)=>{CD.at=at;CD.key='';CD.title=title||'';CD.fired=0;save();const tb=big();if(tb!==three){three=tb;d=mk();DISP=[d];fitAll()}head();tick();scrollTo({top:0,behavior:'smooth'})};
   head();loadCountries().then(loadHol);
   $('#hcsel').onchange=e=>{S.hc=e.target.value;save();loadHol()};
@@ -595,15 +633,28 @@ R.countdown=()=>{
     const url=base+'?cd='+CD.at+'&t='+encodeURIComponent(cdTitle())+'#countdown';
     if(navigator.share&&/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){try{await navigator.share({title:cdTitle(),text:'Countdown to '+cdTitle(),url});return}catch(e){if(e&&e.name==='AbortError')return}}
     copyText(url,'Countdown link copied')};
-  $('#cdnew').onclick=()=>{$('#cdp').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#cdd').focus({preventScroll:true}),400)};
-  $('#cdf').onsubmit=e=>{e.preventDefault();const ds=$('#cdd').value,ts=$('#cdtm').value||'00:00',[y,m,dd]=ds.split('-').map(Number),[h,mi]=ts.split(':').map(Number);if(!y)return;
-    const name=$('#cdn').value.trim()||'My countdown',yearly=$('#cdyr').checked;
-    let at=new Date(y,m-1,dd,h||0,mi||0).getTime();
-    if($('#cdsave').checked){const it={id:Date.now(),name,date:ds,time:ts,yearly};D.mydates.push(it);at=myNext(it,new Date()).getTime();toast('Saved to my dates')}
-    $('#cdn').value='';setTo(at,name)};
-  $('#cdp').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;const n=new Date();
-    if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,b.textContent.trim());
-    else{const hr={mid:24,noon:12,eve:18}[b.dataset.q];let x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hr,0,0);if(x<=n)x.setDate(x.getDate()+1);setTo(x.getTime(),b.textContent.trim())}});
+  const openCreate=()=>{
+    openSheet(`<div class="shd"><h3>New countdown</h3><button data-close>${I('x')}</button></div><div id="cdp">
+     <div class="psec" style="margin-top:6px">${I('bolt')}Quick</div><div class="pills"><button class="pill" data-ms="300000">5 min</button><button class="pill" data-ms="900000">15 min</button><button class="pill" data-ms="3600000">1 hour</button><button class="pill" data-ms="86400000">1 day</button><button class="pill" data-q="noon">${I('noon')}Noon</button><button class="pill" data-q="eve">${I('eve')}6 PM</button><button class="pill" data-q="mid">${I('moon2')}Midnight</button></div>
+     <div class="sec">Or pick a date</div>
+     <form id="cdf"><label><span class="fl">Name</span><input class="inp" id="cdn" maxlength="60" placeholder="e.g. Exam day, Trip to Japan"></label>
+      <div class="f2" style="margin-top:12px"><label><span class="fl">Date</span><input class="inp" type="date" id="cdd" required></label><label><span class="fl">Time</span><input class="inp" type="time" id="cdtm" value="00:00"></label></div>
+      <div class="grp" style="background:var(--fill)"><label class="it"><span>Save to my dates</span><input type="checkbox" class="sw" id="cdsave" checked></label><label class="it"><span>Repeat every year</span><input type="checkbox" class="sw" id="cdyr"></label></div>
+      <button class="btn p" style="width:100%;margin-top:16px">Start countdown</button></form></div>`);
+    const t=new Date();t.setDate(t.getDate()+7);$('#cdd').value=dkey(t);
+    $('#cdf').onsubmit=e=>{e.preventDefault();const ds=$('#cdd').value,ts=$('#cdtm').value||'00:00',[y,m,dd]=ds.split('-').map(Number),[h,mi]=ts.split(':').map(Number);if(!y)return;
+      const name=$('#cdn').value.trim()||'My countdown',yearly=$('#cdyr').checked;let at=new Date(y,m-1,dd,h||0,mi||0).getTime();
+      if(at<=Date.now()&&!yearly){toast('Pick a date in the future');return}
+      const keep=$('#cdsave').checked;if(keep){const it={id:Date.now(),name,date:ds,time:ts,yearly};D.mydates.push(it);at=myNext(it,new Date()).getTime()}
+      closeSheet();setTo(at,name);toast(keep?'Countdown started and saved':'Countdown started')};
+    $('#cdp').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;const n=new Date();
+      if(b.dataset.ms)setTo(Date.now()+ +b.dataset.ms,b.textContent.trim());
+      else{const hr={mid:24,noon:12,eve:18}[b.dataset.q];let x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hr,0,0);if(x<=n)x.setDate(x.getDate()+1);setTo(x.getTime(),b.textContent.trim())}
+      closeSheet()});
+    setTimeout(()=>$('#cdn')&&$('#cdn').focus(),250);
+  };
+  $('#cdnew').onclick=openCreate;
+  tapEdit($('#dcd').parentElement,'New countdown',openCreate);
   const pick=tr=>{const r=table.rows&&table.rows[+tr.dataset.i];if(r)setTo(r.x.getTime(),r.name)};
   $('#holb').onclick=e=>{const del=e.target.closest('[data-del]');if(del){D.mydates=D.mydates.filter(m=>m.id!==+del.dataset.del);save();table();return}const tr=e.target.closest('tr[data-i]');if(tr)pick(tr)};
   $('#holb').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-i]')){e.preventDefault();pick(e.target)}};
@@ -611,7 +662,6 @@ R.countdown=()=>{
 };
 
 /* ---- alarm ---- */
-let aNew={h:7,m:0,days:[],l:''};
 const dayN=()=>['S','M','T','W','T','F','S'];
 const dayL=()=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function repTxt(ds){if(!ds.length)return 'Once';if(ds.length===7)return 'Every day';const s=[...ds].sort().join();if(s==='1,2,3,4,5')return 'Weekdays';if(s==='0,6')return 'Weekends';return [...ds].sort().map(i=>dayL()[i]).join(' ')}
@@ -619,30 +669,39 @@ const hm=(h,m)=>S.h24?`${pad(h)}:${pad(m)}`:`${pad(h%12||12)}:${pad(m)}<small>${
 function renderAlarms(){
   const L=[...D.alarms].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));const el=$('#alist');if(!el)return;
   el.innerHTML=(D.snz?`<li><div class="ai"><div class="at" style="font-size:22px">${'Snoozed'} · ${fmtT(new Date(D.snz))}</div></div><button class="x" data-snz aria-label="${'Cancel'}">${I('x')}</button></li>`:'')+
-  (L.length?L.map(a=>`<li data-id="${a.id}" class="${a.on?'':'off'}"><div class="ai"><div class="at">${hm(a.h,a.m)}</div><div>${esc(a.l||'Alarm')} · ${repTxt(a.days)}</div></div><input type="checkbox" class="sw" ${a.on?'checked':''} aria-label="${'On/off'}"><button class="x" aria-label="${'Delete'}">${I('trash')}</button></li>`).join(''):(D.snz?'':`<li class="empty">${'No alarms set.'}</li>`));
+  (L.length?L.map(a=>`<li data-id="${a.id}" class="${a.on?'':'off'} tapli"><div class="ai"><div class="at">${hm(a.h,a.m)}</div><div>${esc(a.l||'Alarm')} · ${repTxt(a.days)}</div></div><input type="checkbox" class="sw" ${a.on?'checked':''} aria-label="${'On/off'}"><button class="x" aria-label="${'Delete'}">${I('trash')}</button></li>`).join(''):(D.snz?'':`<li class="empty">${'No alarms set.'}</li>`));
+}
+function openAlarm(edit){
+  const n=new Date(),A=edit?{h:edit.h,m:edit.m,days:[...edit.days],l:edit.l}:{h:n.getHours(),m:n.getMinutes(),days:[],l:''};
+  openSheet(`<div class="shd"><h3>${edit?'Edit alarm':'New alarm'}</h3><button data-close>${I('x')}</button></div>
+   <div class="stepper"><div class="c"><button data-s="h+" aria-label="Hour up">${I('plus')}</button><b id="ah"></b><button data-s="h-" aria-label="Hour down">${I('minus')}</button><label>Hour</label></div><span class="sep">:</span><div class="c"><button data-s="m+" aria-label="Minute up">${I('plus')}</button><b id="am"></b><button data-s="m-" aria-label="Minute down">${I('minus')}</button><label>Minute</label></div></div>
+   <div class="row" style="margin:-6px 0 14px"><label class="fl" style="margin:0" for="atime">Or type it:</label><input class="inp" type="time" id="atime" style="width:auto;min-height:38px"></div>
+   <label><span class="fl">Label</span><input class="inp" id="al" maxlength="40" placeholder="(Optional)"></label>
+   <div class="rl" style="margin-top:16px"><span>Repeat</span><span id="arep"></span></div>
+   <div class="days" id="adays">${dayN().map((x,i)=>`<button data-d="${i}" aria-label="${dayL()[i]}">${x}</button>`).join('')}</div>
+   <div class="row">${edit?`<button class="btn" id="adel" style="flex:1">${I('trash')}Delete</button>`:''}<button class="btn p" id="aadd" style="flex:2">${I('alarm')}${edit?'Save':'Add alarm'}</button></div>`);
+  $('#al').value=A.l;
+  const ui=()=>{$('#ah').innerHTML=S.h24?pad(A.h):`${pad(A.h%12||12)} <small>${A.h<12?'AM':'PM'}</small>`;$('#am').textContent=pad(A.m);$('#atime').value=pad(A.h)+':'+pad(A.m);$('#arep').textContent=repTxt(A.days);$$('#adays button').forEach(b=>{const on=A.days.includes(+b.dataset.d);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+  ui();
+  let hold;const step=x=>{if(x==='h+')A.h=(A.h+1)%24;if(x==='h-')A.h=(A.h+23)%24;if(x==='m+')A.m=(A.m+1)%60;if(x==='m-')A.m=(A.m+59)%60;ui()};
+  $$('#sheetBody .stepper button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();step(b.dataset.s);clearInterval(hold);let k=0;hold=setInterval(()=>{if(++k>3)step(b.dataset.s)},110)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(hold);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();step(b.dataset.s)}}});
+  $('#atime').onchange=e=>{const [h,m]=e.target.value.split(':').map(Number);if(!isNaN(h)){A.h=h;A.m=m||0;ui()}};
+  $('#adays').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;A.days=A.days.includes(i)?A.days.filter(x=>x!==i):[...A.days,i];ui()};
+  $('#aadd').onclick=()=>{const l=$('#al').value.trim();if(edit)Object.assign(edit,{h:A.h,m:A.m,days:[...A.days],l,on:true,last:''});else D.alarms.push({id:Date.now(),h:A.h,m:A.m,days:[...A.days],l,on:true,last:''});unlock();save();closeSheet();renderAlarms();toast(edit?'Alarm saved':'Alarm added for '+(S.h24?pad(A.h)+':'+pad(A.m):(A.h%12||12)+':'+pad(A.m)+' '+(A.h<12?'AM':'PM')))};
+  const del=$('#adel');if(del)del.onclick=()=>{D.alarms=D.alarms.filter(a=>a!==edit);save();closeSheet();renderAlarms();toast('Alarm deleted')};
 }
 R.alarm=()=>{
-  const n=new Date();aNew={h:n.getHours(),m:n.getMinutes(),days:[],l:''};
   main.innerHTML=`<section class="screen"><div class="stage"><div class="disp" id="da"></div></div>
-  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><button class="btn" id="anew">${I('alarm')}${'Add Alarm'}</button><p class="empty" id="anext" style="padding:0"></p></div></section>
-  <div class="below"><div class="panel" id="ap"><h2>${'Set New Alarm'}</h2>
-   <div class="stepper"><div class="c"><button data-s="h+" aria-label="Hour up">${I('plus')}</button><b id="ah"></b><button data-s="h-" aria-label="Hour down">${I('minus')}</button><label>${'Hour'}</label></div><span class="sep">:</span><div class="c"><button data-s="m+" aria-label="Minute up">${I('plus')}</button><b id="am"></b><button data-s="m-" aria-label="Minute down">${I('minus')}</button><label>${'Minute'}</label></div></div>
-   <label><span class="fl">${'Label'}</span><input class="inp" id="al" maxlength="40" placeholder="${'(Optional)'}"></label>
-   <div class="rl" style="margin-top:16px"><span>${'Repeat'}</span><span id="arep"></span></div>
-   <div class="days" id="adays">${dayN().map((x,i)=>`<button data-d="${i}">${x}</button>`).join('')}</div>
-   <button class="btn p" id="aadd" style="width:100%">${I('alarm')}${'Add Alarm'}</button></div>
-   <div class="panel"><h2>${'Alarms'}</h2><ul class="al" id="alist"></ul><p class="empty" style="font-size:12.5px;padding:10px 0 0">${'Alarms only ring while this page is open in your browser.'}</p></div></div>`;
+  <div class="ctl" style="padding-bottom:clamp(14px,5vh,50px)"><button class="btn" id="anew">${I('alarm')}Add Alarm</button><p class="empty" id="anext" style="padding:0"></p></div></section>
+  <div class="below"><div class="panel"><h2>Alarms</h2><ul class="al" id="alist"></ul><p class="empty" style="font-size:12.5px;padding:10px 0 0">Tap an alarm to edit it. Alarms only ring while this page is open in your browser.</p></div></div>`;
   const d=Display($('#da'),clockSpec());DISP=[d];
-  const ui=()=>{$('#ah').innerHTML=S.h24?pad(aNew.h):`${pad(aNew.h%12||12)} <small>${aNew.h<12?'AM':'PM'}</small>`;$('#am').textContent=pad(aNew.m);$('#arep').textContent=repTxt(aNew.days);$$('#adays button').forEach(b=>b.classList.toggle('on',aNew.days.includes(+b.dataset.d)))};
-  ui();renderAlarms();
-  let hold;const step=s=>{if(s==='h+')aNew.h=(aNew.h+1)%24;if(s==='h-')aNew.h=(aNew.h+23)%24;if(s==='m+')aNew.m=(aNew.m+1)%60;if(s==='m-')aNew.m=(aNew.m+59)%60;ui()};
-  $$('.stepper button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();step(b.dataset.s);clearInterval(hold);let k=0;hold=setInterval(()=>{if(++k>3)step(b.dataset.s)},110)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(hold);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();step(b.dataset.s)}}});
-  $('#adays').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;aNew.days=aNew.days.includes(i)?aNew.days.filter(x=>x!==i):[...aNew.days,i];ui()};
-  $('#anew').onclick=()=>$('#ap').scrollIntoView({behavior:'smooth',block:'start'});
-  $('#aadd').onclick=()=>{D.alarms.push({id:Date.now(),h:aNew.h,m:aNew.m,days:[...aNew.days],l:$('#al').value.trim(),on:true,last:''});$('#al').value='';save();renderAlarms();$('#alist').scrollIntoView({behavior:'smooth',block:'center'})};
-  $('#alist').onclick=e=>{if(e.target.closest('[data-snz]')){D.snz=0;save();renderAlarms();return}const li=e.target.closest('li[data-id]');if(!li)return;const id=+li.dataset.id;
-    if(e.target.closest('.x')){D.alarms=D.alarms.filter(a=>a.id!==id);save();renderAlarms()}
-    else if(e.target.matches('.sw')){const a=D.alarms.find(a=>a.id===id);a.on=e.target.checked;a.last='';save();renderAlarms()}};
+  renderAlarms();
+  $('#anew').onclick=()=>openAlarm();
+  tapEdit($('#da').parentElement,'Add an alarm',()=>openAlarm());
+  $('#alist').onclick=e=>{if(e.target.closest('[data-snz]')){D.snz=0;save();renderAlarms();return}const li=e.target.closest('li[data-id]');if(!li)return;const id=+li.dataset.id,a=D.alarms.find(a=>a.id===id);
+    if(e.target.closest('.x')){D.alarms=D.alarms.filter(x=>x.id!==id);save();renderAlarms()}
+    else if(e.target.matches('.sw')){a.on=e.target.checked;a.last='';save();renderAlarms()}
+    else if(a)openAlarm(a)};
   let lm=-1;
   return now=>{updClock(d,now);if(now.getMinutes()!==lm){lm=now.getMinutes();const on=D.alarms.filter(a=>a.on);let txt='';
     if(on.length){const cur=now.getHours()*60+now.getMinutes(),dow=now.getDay();let best=null;
@@ -652,11 +711,12 @@ R.alarm=()=>{
 };
 
 /* ---------------- settings sheet ---------------- */
-function openSheet(html){$('#sheetBody').innerHTML=html;const h=$('#sheetBody h3');$('#sheet .sheet').setAttribute('aria-label',h?h.textContent:'Dialog');$$('#sheetBody [data-close]').forEach(b=>b.hasAttribute('aria-label')||b.setAttribute('aria-label','Close'));$('#sheet').classList.add('on');document.body.style.overflow='hidden'}
+function openSheet(html){$('#sheetBody').innerHTML=html;const h=$('#sheetBody h3');$('#sheet .sheet').setAttribute('aria-label',h?h.textContent:'Dialog');$$('#sheetBody [data-close]').forEach(b=>b.hasAttribute('aria-label')||b.textContent.trim()||b.setAttribute('aria-label','Close'));$('#sheet').classList.add('on');document.body.style.overflow='hidden'}
 function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
 $('#sheet').addEventListener('click',e=>{if(e.target.classList.contains('scrim')||e.target.closest('[data-close]'))closeSheet()});
 const TH={dark:['#000','#101010','#dbdbdb'],light:['#f5f5f7','#fff','#000'],midnight:['#070b16','#121b30','#e3e9ff'],sand:['#f1ece3','#fffdf8','#2b2620']};
 const ACCENTS=[['Theme default (auto)',''],['Red','#ff453a'],['Orange','#ff9f0a'],['Yellow','#e6b800'],['Green','#30d158'],['Teal','#14b8b8'],['Indigo','#5e5ce6'],['Purple','#bf5af2'],['Pink','#ff375f'],['Graphite','#8e8e93']];
+let settingsMoreOpen=false;
 function openSettings(){
   const p=D.page,tg=(k,lb,obj='S')=>`<label class="it"><span>${lb}</span><input type="checkbox" class="sw" data-t="${obj}.${k}" ${(obj==='S'?S:SS)[k]?'checked':''}></label>`;
   const stp=(k,lb,mn,mx)=>`<div class="it"><span>${lb}</span><div class="stp"><button data-st="${k}" data-d="-1" data-mn="${mn}" data-mx="${mx}">−</button><b id="st_${k}">${SS[k]}</b><button data-st="${k}" data-d="1" data-mn="${mn}" data-mx="${mx}">+</button></div></div>`;
@@ -669,19 +729,23 @@ function openSettings(){
    <div class="it" id="dimset2" style="${S.dim?'':'display:none'}"><span>Dimming</span><input type="range" id="dimlvl" aria-label="Dimming amount" min="10" max="90" step="5" value="${S.dimLvl}" style="max-width:55%"><output id="dimlvlo">${S.dimLvl}%</output></div>
    ${installEvt?`<div class="it"><span>Install as an app</span><button class="btn" id="inst" style="min-height:34px;padding:0 16px;font-size:14px">Install</button></div>`:''}</div>`;
   const chime=`<div class="sec">Chime</div><div class="grp">${tg('chime','Chime every hour')}${tg('speak','Speak the time every hour')}<div class="it"><span>Speak the time now</span><button class="btn" id="spknow" style="min-height:34px;padding:0 16px;font-size:14px">${I('play')}Speak</button></div></div>`;
-  let body='';
-  if(p==='clock'||p==='time')body=`<div class="sec">${'Clock display'}</div><div class="grp">${tg('h24','Use 24-Hour Format')}${tg('sec','Show Seconds')}${tg('date','Show Date & Day')}</div>`+chime+look(1);
-  else if(p==='alarm')body=`<div class="sec">${'Clock display'}</div><div class="grp">${tg('h24','Use 24-Hour Format')}</div>`+snd+look(1);
-  else if(p==='study')body=`<div class="sec">${'Presets'}</div><div class="pre3" id="spre">${[[25,5,15,'Classic'],[15,3,9,'Short'],[50,10,30,'Long']].map(a=>`<button data-p="${a.slice(0,3)}" class="${SS.work===a[0]&&SS.short===a[1]&&SS.long===a[2]?'on':''}">${a[3]} (${a.slice(0,3).join('-')})</button>`).join('')}</div>
-   <div class="sec">${'Timer settings (minutes)'}</div><div class="grp">${stp('work','Work',1,60)}${stp('short','Short break',1,30)}${stp('long','Long break',1,60)}${stp('every','Sessions before long break',1,10)}${stp('goal','Daily goal (sessions)',1,24)}</div>`+snd+
-   `<div class="sec">${'Behavior'}</div><div class="grp">${tg('autoBreak','Auto-start breaks','SS')}${tg('autoWork','Auto-start work','SS')}${tg('autoCheck','Auto-check tasks when done','SS')}</div>`+look(0);
-  else if(p==='timer'||p==='countdown')body=snd.replace('Alarm sound','Alert sound')+look(0);
-  else body=look(0);
-  openSheet(`<div class="shd"><h3>${p==='study'?'Study Timer Settings':'Settings'}</h3><button data-close aria-label="${'Close Settings'}">${I('x')}</button></div>
-   <div class="sec">${'Theme selection'}</div><div class="sws" id="sth">${Object.entries(TH).map(([k,c])=>`<button class="swo${S.theme===k?' on':''}" data-th="${k}"><i style="background:${c[0]}"><span style="background:${c[1]};color:${c[2]};box-shadow:0 4px 10px rgba(0,0,0,.18)">12</span></i>${{dark:'Dark',light:'Light',midnight:'Midnight',sand:'Sand'}[k]}</button>`).join('')}</div>
-   <div class="sec">Icon &amp; accent color</div><div class="acc" id="sacc">${ACCENTS.map(([n,c])=>`<button data-ac="${c}" class="${(S.accent||'')===c?'on':''}" style="--c:${c||'var(--accent-def)'}" aria-label="${n}" title="${n}">${c?'':'<b class="auto">A</b>'}</button>`).join('')}<label class="${S.accent&&!ACCENTS.some(a=>a[1]===S.accent)?'on':''}" title="Custom color"><input type="color" id="sacx" value="${S.accent||'#2f7cf6'}" aria-label="Custom color"></label></div>
-   <div class="sec">${'Flip style'}</div><div class="sws three" id="sfl">${[['simple','Simple'],['standard','Standard'],['pro','Professional']].map(([k,l])=>`<button class="swo${S.flip===k?' on':''}" data-fl="${k}"><i><span style="${k==='standard'?'background:linear-gradient(#1c1c1c,#141414)':k==='pro'?'background:linear-gradient(#1c1c1c 0 48%,#000 48% 52%,#121212 52%)':''}">12</span></i>${l}</button>`).join('')}</div>
-   ${body}${general}<button class="btn" id="sreset2" style="width:100%;margin-top:22px">${'Reset to Defaults'}</button>`);
+  /* essentials first; everything else lives under "More settings" */
+  let main_='',more='';
+  const flip=`<div class="sec">Flip style</div><div class="sws three sm" id="sfl">${[['simple','Simple'],['standard','Standard'],['pro','Professional']].map(([k,l])=>`<button class="swo${S.flip===k?' on':''}" data-fl="${k}"><i><span style="${k==='standard'?'background:linear-gradient(#1c1c1c,#141414)':k==='pro'?'background:linear-gradient(#1c1c1c 0 48%,#000 48% 52%,#121212 52%)':''}">12</span></i>${l}</button>`).join('')}</div>`;
+  if(p==='clock'||p==='time'){main_=`<div class="sec">Clock display</div><div class="grp">${tg('h24','Use 24-Hour Format')}${tg('sec','Show Seconds')}${tg('date','Show Date & Day')}</div>`;more=flip+look(1)+chime}
+  else if(p==='alarm'){main_=`<div class="sec">Clock display</div><div class="grp">${tg('h24','Use 24-Hour Format')}</div>`+snd;more=flip+look(1)}
+  else if(p==='study'){main_=`<div class="sec">Session length (minutes)</div><div class="pre3" id="spre">${[[25,5,15,'Classic'],[15,3,9,'Short'],[50,10,30,'Long']].map(a=>`<button data-p="${a.slice(0,3)}" class="${SS.work===a[0]&&SS.short===a[1]&&SS.long===a[2]?'on':''}">${a[3]} (${a.slice(0,3).join('-')})</button>`).join('')}</div><div class="grp" style="margin-top:10px">${stp('work','Work',1,180)}${stp('short','Short break',1,60)}${stp('long','Long break',1,90)}</div>`;
+    more=`<div class="sec">Goals</div><div class="grp">${stp('every','Sessions before long break',1,10)}${stp('goal','Daily goal (sessions)',1,24)}</div>`+snd+`<div class="sec">Behavior</div><div class="grp">${tg('autoBreak','Auto-start breaks','SS')}${tg('autoWork','Auto-start work','SS')}${tg('autoCheck','Auto-check tasks when done','SS')}</div>`+flip+look(0)}
+  else if(p==='timer'||p==='countdown'){main_=snd.replace('Alarm sound','Alert sound');more=flip+look(0)}
+  else{more=flip+look(0)}
+  openSheet(`<div class="shd"><h3>${p==='study'?'Study Timer Settings':'Settings'}</h3><button data-close aria-label="Close Settings">${I('x')}</button></div>
+   <div class="sec">Theme</div><div class="sws sm" id="sth">${Object.entries(TH).map(([k,c])=>`<button class="swo${S.theme===k?' on':''}" data-th="${k}"><i style="background:${c[0]}"><span style="background:${c[1]};color:${c[2]};box-shadow:0 4px 10px rgba(0,0,0,.18)">12</span></i>${{dark:'Dark',light:'Light',midnight:'Midnight',sand:'Sand'}[k]}</button>`).join('')}</div>
+   <div class="sec">Color</div><div class="acc" id="sacc">${ACCENTS.map(([n,c])=>`<button data-ac="${c}" class="${(S.accent||'')===c?'on':''}" style="--c:${c||'var(--accent-def)'}" aria-label="${n}" title="${n}">${c?'':'<b class="auto">A</b>'}</button>`).join('')}<label class="${S.accent&&!ACCENTS.some(a=>a[1]===S.accent)?'on':''}" title="Custom color"><input type="color" id="sacx" value="${S.accent||'#2f7cf6'}" aria-label="Custom color"></label></div>
+   ${main_}
+   <details class="more" ${settingsMoreOpen?'open':''}><summary>More settings</summary>${more}${general}
+   <div class="grp" style="margin-top:12px"><div class="it"><span>Tips for getting started</span><button class="btn" id="tipsb" style="min-height:34px;padding:0 16px;font-size:14px">Show</button></div></div>
+   <button class="btn" id="sreset2" style="width:100%;margin-top:18px">Reset to Defaults</button></details>`);
+  $('#sheetBody details.more').addEventListener('toggle',e=>{settingsMoreOpen=e.target.open});
   const B=$('#sheetBody');
   B.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.ac!==undefined){S.accent=b.dataset.ac;applyTheme();save();$$('#sacc button,#sacc label').forEach(x=>x.classList.toggle('on',x===b))}
@@ -693,6 +757,7 @@ function openSettings(){
     else if(b.id==='stest'){unlock();play(S.sound)}
     else if(b.id==='spknow')speakTime();
     else if(b.id==='keysb')openKeys();
+    else if(b.id==='tipsb')openTips();
     else if(b.id==='inst'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;openSettings()})}
     else if(b.id==='sreset2'){Object.assign(S,clone(SDEF));Object.assign(SS,clone(SDEF.study));S.study=SS;applyTheme();save();show(D.page,true);openSettings()}};
   B.onchange=e=>{const el=e.target;
@@ -780,6 +845,7 @@ addEventListener('keydown',e=>{
 
 try{const q=new URLSearchParams(location.search),cd=+q.get('cd');if(cd>0){CD.at=cd;CD.key='';CD.title=(q.get('t')||'Countdown').slice(0,60);CD.fired=0;D.page='countdown';save();try{history.replaceState(null,'',location.pathname+'#countdown')}catch(e){}if(location.hash!=='#countdown')try{location.hash='countdown'}catch(e){}}}catch(e){}
 renderShell();applyTheme();
+if(!S.tipsSeen&&!location.search)setTimeout(()=>{if(!$('#sheet').classList.contains('on'))openTips()},900);
 const h0=location.hash.slice(1);show(PT[h0]?h0:D.page||'clock',true);
 if(document.fonts)document.fonts.ready.then(fitAll);
 let lastF=0;(function loop(t){if(D.page==='stopwatch'||t-lastF>=45){lastF=t;tick()}requestAnimationFrame(loop)})(0);

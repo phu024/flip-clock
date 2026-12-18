@@ -15,6 +15,13 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 - **Alarm** – multiple alarms, repeat days, snooze and 7 alarm sounds
 - **World Clock** – times around the world with sunrise and sunset
 
+### Easy to use
+
+- **Tap the numbers** on Timer, Study, Countdown or Alarm to set a time in a pop-up
+- **Pop-ups for adding things** – new countdowns and alarms open in a small window; tap an alarm to edit it
+- **Short settings** – the essentials up front, everything else under "More settings"
+- **Welcome tips** the first time you open it (you can show them again from Settings)
+
 ### Extras
 
 - **Install as an app (PWA)** – add it to your home screen or install it on your computer, and it works offline
