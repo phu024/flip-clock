@@ -1,6 +1,10 @@
 // Offline support: serve the app from cache when there is no network.
-const CACHE = 'flip-clock-v2';
-const FILES = ['./', './index.html', './css/style.css', './js/app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'flip-clock-v3';
+const FILES = [
+  './', './index.html', './manifest.webmanifest',
+  './css/style.css', './js/icons.js', './js/data.js', './js/app.js',
+  './assets/icons/icon-192.png', './assets/icons/icon-512.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

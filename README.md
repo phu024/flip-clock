@@ -45,17 +45,28 @@ Keyboard shortcuts: `Space` start/pause, `R` reset, `L` lap, `1`–`6` switch pa
 ## Project structure
 
 ```
-index.html            page markup
-css/style.css         styles
-js/app.js             app logic
-sw.js                 offline support (service worker)
-manifest.webmanifest  install-as-app settings
-icon-*.png, og.png    icons and link-preview image
+flip-clock/
+├── public/                     everything that goes on the website
+│   ├── index.html              page markup
+│   ├── manifest.webmanifest    install-as-app settings
+│   ├── sw.js                   offline support (service worker)
+│   ├── css/
+│   │   └── style.css           all styles
+│   ├── js/
+│   │   ├── icons.js            icon shapes (Lucide)
+│   │   ├── data.js             world-clock cities
+│   │   └── app.js              app logic
+│   └── assets/
+│       ├── og.png              link-preview image
+│       └── icons/              app icons
+├── .github/workflows/pages.yml deploys public/ to GitHub Pages on every push
+├── README.md
+└── THIRD_PARTY_NOTICES.md      license for the Lucide icons
 ```
 
 ## Run locally
 
-Download `index.html` and double-click it to open. (Installing as an app and offline mode only work when it is served over HTTPS, such as on GitHub Pages.) Your settings are saved in the browser's localStorage.
+Download the `public` folder and double-click `index.html` to open it. (Installing as an app and offline mode only work when it is served over HTTPS, such as on GitHub Pages.) Your settings are saved in the browser's localStorage.
 
 > Alarms and alert sounds only work while the page is open, and you need to click the page once before the browser allows sound to play.
 

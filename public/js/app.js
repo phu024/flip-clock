@@ -1,51 +1,10 @@
-/* Flip Clock app. Icons: Lucide (ISC). */
+/* Flip Clock app logic. Loaded after js/icons.js and js/data.js. */
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const P={/* Icons: Lucide (https://lucide.dev), ISC License */
-clock:"<circle cx='12' cy='12' r='10'/> <path d='M12 6v6l4 2'/>",
-study:"<path d='M5 22h14'/> <path d='M5 2h14'/> <path d='M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22'/> <path d='M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2'/>",
-timer:"<line x1='10' x2='14' y1='2' y2='2'/> <line x1='12' x2='15' y1='14' y2='11'/> <circle cx='12' cy='14' r='8'/>",
-stopwatch:"<path d='M12 10v2.2l1.6 1'/> <path d='m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05'/> <path d='m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05'/> <circle cx='12' cy='12' r='6'/>",
-countdown:"<path d='M16 2v3'/> <path d='M17 15.5v1.7l1 .625'/> <path d='M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935'/> <path d='M3 9h9.873'/> <path d='M8 2v3'/> <circle cx='17' cy='17' r='5'/>",
-alarm:"<circle cx='12' cy='13' r='8'/> <path d='M12 9v4l2 2'/> <path d='M5 3 2 6'/> <path d='m22 6-3-3'/> <path d='M6.38 18.7 4 21'/> <path d='M17.64 18.67 20 21'/>",
-sun:"<circle cx='12' cy='12' r='4'/> <path d='M12 2v2'/> <path d='M12 20v2'/> <path d='m4.93 4.93 1.41 1.41'/> <path d='m17.66 17.66 1.41 1.41'/> <path d='M2 12h2'/> <path d='M20 12h2'/> <path d='m6.34 17.66-1.41 1.41'/> <path d='m19.07 4.93-1.41 1.41'/>",
-moon:"<path d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/>",
-gear:"<path d='M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915'/> <circle cx='12' cy='12' r='3'/>",
-fs:"<path d='M8 3H5a2 2 0 0 0-2 2v3'/> <path d='M21 8V5a2 2 0 0 0-2-2h-3'/> <path d='M3 16v3a2 2 0 0 0 2 2h3'/> <path d='M16 21h3a2 2 0 0 0 2-2v-3'/>",
-reset:"<path d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/> <path d='M3 3v5h5'/>",
-skip:"<path d='M21 4v16'/> <path d='M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z'/>",
-play:"<path d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'/>",
-pause:"<rect x='14' y='3' width='5' height='18' rx='1'/> <rect x='5' y='3' width='5' height='18' rx='1'/>",
-plus:"<path d='M5 12h14'/> <path d='M12 5v14'/>",
-pencil:"<path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/> <path d='m15 5 4 4'/>",
-x:"<path d='M18 6 6 18'/> <path d='m6 6 12 12'/>",
-check:"<path d='M20 6 9 17l-5-5'/>",
-chart:"<path d='M5 21v-6'/> <path d='M12 21V3'/> <path d='M19 21V9'/>",
-work:"<path d='M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/> <rect width='20' height='14' x='2' y='6' rx='2'/>",
-cup:"<path d='M10 2v2'/> <path d='M14 2v2'/> <path d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/> <path d='M6 2v2'/>",
-lounge:"<path d='M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3'/> <path d='M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z'/> <path d='M4 18v2'/> <path d='M20 18v2'/> <path d='M12 4v9'/>",
-cal:"<path d='M8 2v3'/> <path d='M16 2v3'/> <rect x='3' y='3' width='18' height='18' rx='2'/> <path d='M3 9h18'/>",
-party:"<path d='M10 2.015a3 3 0 0 1 .836 3.216'/> <path d='M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2'/> <path d='M15 2h.01'/> <path d='M21 16h.01'/> <path d='M22 11.764a3 3 0 0 0-4.246.247'/> <path d='M22 7h.01'/> <path d='M3.828 15.828 8.13 20.13'/> <path d='m5.46 11.462 7.001 7'/> <path d='M6 3h.01'/> <path d='M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z'/>",
-bolt:"<path d='M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z'/>",
-moon2:"<path d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/>",
-noon:"<circle cx='12' cy='12' r='4'/> <path d='M12 2v2'/> <path d='M12 20v2'/> <path d='m4.93 4.93 1.41 1.41'/> <path d='m17.66 17.66 1.41 1.41'/> <path d='M2 12h2'/> <path d='M20 12h2'/> <path d='m6.34 17.66-1.41 1.41'/> <path d='m19.07 4.93-1.41 1.41'/>",
-eve:"<path d='M12 9V3'/> <path d='m15 6-3 3-3-3'/> <path d='M16 17a4 4 0 0 0-8 0'/> <path d='m19.07 9.93-1.41 1.41'/> <path d='M2 17h2'/> <path d='M20 17h2'/> <path d='M22 21H2'/> <path d='m4.93 9.93 1.41 1.41'/>",
-pin:"<path d='M20 6 9 17l-5-5'/>",
-trash:"<path d='M10 11v6'/> <path d='M14 11v6'/> <path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/> <path d='M3 6h18'/> <path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/>",
-share:"<path d='M12 2v13'/> <path d='m16 6-4-4-4 4'/> <path d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8'/>",
-minus:"<path d='M5 12h14'/>",
-headphones:"<path d='M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'/>",
-keyboard:"<path d='M10 8h.01'/> <path d='M12 12h.01'/> <path d='M14 8h.01'/> <path d='M16 12h.01'/> <path d='M18 8h.01'/> <path d='M6 8h.01'/> <path d='M7 16h10'/> <path d='M8 12h.01'/> <rect width='20' height='16' x='2' y='4' rx='2'/>",
-vol:"<path d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z'/> <path d='M16 9a5 5 0 0 1 0 6'/> <path d='M19.364 18.364a9 9 0 0 0 0-12.728'/>",
-rain:"<path d='M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242'/> <path d='M16 14v6'/> <path d='M8 14v6'/> <path d='M12 16v6'/>",
-waves:"<path d='M2 12q2.5 2 5 0t5 0 5 0 5 0'/> <path d='M2 19q2.5 2 5 0t5 0 5 0 5 0'/> <path d='M2 5q2.5 2 5 0t5 0 5 0 5 0'/>",
-noise:"<path d='M2 10v3'/> <path d='M6 6v11'/> <path d='M10 3v18'/> <path d='M14 8v7'/> <path d='M18 5v13'/> <path d='M22 10v3'/>",
-off:"<path d='M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z'/> <path d='m16.5 14.5 5-5'/> <path d='m16.5 9.5 5 5'/>"
-};
+const P=ICON_PATHS;
 const I=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------------- state ---------------- */
@@ -62,15 +21,14 @@ const LOC=()=>'en-US';
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
 /* ---------------- cities ---------------- */
-const CITIES=[
-['Asia/Bangkok','Bangkok','Thailand',13.75,100.5],['Asia/Tokyo','Tokyo','Japan',35.68,139.69],['Asia/Seoul','Seoul','South Korea',37.57,126.98],['Asia/Shanghai','Shanghai','China',31.23,121.47],['Asia/Hong_Kong','Hong Kong','China',22.32,114.17],['Asia/Taipei','Taipei','Taiwan',25.03,121.56],['Asia/Singapore','Singapore','Singapore',1.35,103.82],['Asia/Kuala_Lumpur','Kuala Lumpur','Malaysia',3.14,101.69],['Asia/Jakarta','Jakarta','Indonesia',-6.2,106.85],['Asia/Manila','Manila','Philippines',14.6,120.98],['Asia/Ho_Chi_Minh','Ho Chi Minh City','Vietnam',10.82,106.63],['Asia/Phnom_Penh','Phnom Penh','Cambodia',11.56,104.92],['Asia/Vientiane','Vientiane','Laos',17.97,102.6],['Asia/Yangon','Yangon','Myanmar',16.87,96.2],['Asia/Kolkata','New Delhi','India',28.61,77.21],['Asia/Kathmandu','Kathmandu','Nepal',27.72,85.32],['Asia/Dubai','Dubai','UAE',25.2,55.27],['Asia/Riyadh','Riyadh','Saudi Arabia',24.71,46.68],['Europe/Istanbul','Istanbul','Turkey',41.01,28.98],['Europe/Moscow','Moscow','Russia',55.76,37.62],['Europe/London','London','United Kingdom',51.51,-0.13],['Europe/Paris','Paris','France',48.86,2.35],['Europe/Berlin','Berlin','Germany',52.52,13.4],['Europe/Rome','Rome','Italy',41.9,12.5],['Europe/Madrid','Madrid','Spain',40.42,-3.7],['Europe/Amsterdam','Amsterdam','Netherlands',52.37,4.9],['Europe/Zurich','Zurich','Switzerland',47.37,8.54],['Africa/Cairo','Cairo','Egypt',30.04,31.24],['Africa/Lagos','Lagos','Nigeria',6.52,3.38],['Africa/Johannesburg','Johannesburg','South Africa',-26.2,28.05],['America/New_York','New York','USA',40.71,-74.01],['America/Chicago','Chicago','USA',41.88,-87.63],['America/Denver','Denver','USA',39.74,-104.99],['America/Los_Angeles','Los Angeles','USA',34.05,-118.24],['America/Toronto','Toronto','Canada',43.65,-79.38],['America/Vancouver','Vancouver','Canada',49.28,-123.12],['America/Mexico_City','Mexico City','Mexico',19.43,-99.13],['America/Sao_Paulo','São Paulo','Brazil',-23.55,-46.63],['America/Argentina/Buenos_Aires','Buenos Aires','Argentina',-34.6,-58.38],['Pacific/Honolulu','Honolulu','USA',21.31,-157.86],['Australia/Sydney','Sydney','Australia',-33.87,151.21],['Australia/Melbourne','Melbourne','Australia',-37.81,144.96],['Australia/Perth','Perth','Australia',-31.95,115.86],['Pacific/Auckland','Auckland','New Zealand',-36.85,174.76]];
+const CITIES=CITY_DATA;
 const CM=Object.fromEntries(CITIES.map(c=>[c[0],c]));
 let HERE='UTC';try{HERE=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
 const cname=z=>CM[z]?CM[z][1]:z.split('/').pop().replace(/_/g,' ');
 const ccountry=z=>CM[z]?CM[z][2]:'';
 D.cities=D.cities.filter(z=>CM[z]);
 for(const k of ['hc','amb','ambVol','ambAuto','accent','wake','notify','chime','speak','dim','dimFrom','dimTo','dimLvl'])if(S[k]===undefined)S[k]=SDEF[k];
-const HOME12=['America/New_York','America/Los_Angeles','America/Chicago','Europe/London','Europe/Paris','Asia/Dubai','Asia/Kolkata','Asia/Manila','Asia/Singapore','Asia/Tokyo','Australia/Sydney','America/Toronto'];
+const HOME12=HOME_CITIES;
 const fmts={};
 function tzDate(z,now){
   const f=fmts[z]||(fmts[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}));
@@ -163,7 +121,7 @@ async function applyWake(){try{if(S.wake&&!document.hidden&&navigator.wakeLock){
 document.addEventListener('visibilitychange',applyWake);
 function notify(title,body){
   if(!S.notify||!('Notification' in window)||Notification.permission!=='granted')return;
-  const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'flipclock',renotify:true,requireInteraction:true};
+  const o={body,icon:'assets/icons/icon-192.png',badge:'assets/icons/icon-192.png',tag:'flipclock',renotify:true,requireInteraction:true};
   try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(()=>{});else{const n=new Notification(title,o);n.onclick=()=>{focus();n.close()}}}catch(e){}
 }
 async function askNotify(){
@@ -256,13 +214,13 @@ function drawIcon(size,accent){const c=document.createElement('canvas');c.width=
   x.fillStyle='rgba(0,0,0,.45)';x.fillRect(x0,size/2-Math.max(1,size*.008),cw,Math.max(2,size*.016));return c.toDataURL('image/png')}
 function applyIcon(){
   try{const a=S.accent,fav=document.querySelector('link[rel=icon]'),ap=document.querySelector('link[rel=apple-touch-icon]');
-    if(/^#[0-9a-f]{6}$/i.test(a||'')&&CanvasRenderingContext2D.prototype.roundRect){fav.href=drawIcon(64,a);ap.href=drawIcon(180,a)}else{fav.href='icon-192.png';ap.href='icon-192.png'}
+    if(/^#[0-9a-f]{6}$/i.test(a||'')&&CanvasRenderingContext2D.prototype.roundRect){fav.href=drawIcon(64,a);ap.href=drawIcon(180,a)}else{fav.href='assets/icons/icon-192.png';ap.href='assets/icons/icon-192.png'}
     const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#000000'}catch(e){}
 }
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
-let ringIv=null,ringKind='';
+let ringIv=null;
 function ring(title,sub,kind){
-  ringKind=kind;$('#ringIcon').innerHTML=I(kind==='alarm'?'alarm':kind==='study'?'study':'timer');
+  $('#ringIcon').innerHTML=I(kind==='alarm'?'alarm':kind==='study'?'study':'timer');
   $('#ringT').textContent=title;$('#ringP').textContent=sub||'';
   $('#ringSnz').style.display=kind==='alarm'?'':'none';$('#ringSnz').textContent='Snooze 5 min';$('#ringStop').textContent='Stop';
   $('#ring').classList.add('on');clearInterval(ringIv);play(S.sound);let k=0;ringIv=setInterval(()=>{play(S.sound);if(++k>50)stopRing()},2400);
@@ -409,7 +367,6 @@ function openCityPicker(cb){
 const MODES={work:['work','Work','#d14b3b','rgba(209,75,59,.22)'],short:['cup','Short Break','#2f9e6b','rgba(47,158,107,.2)'],long:['lounge','Long Break','#3b7bd9','rgba(59,123,217,.2)']};
 const ST=D.st,SS=S.study;
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
-const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 /* With an accent color chosen, Work uses it and the breaks use softer mixes of it; otherwise the classic red/green/blue. */
 function mix(h,w,t){const a=parseInt(h.slice(1),16),b=parseInt(w.slice(1),16),c=k=>Math.round((a>>k&255)*(1-t)+(b>>k&255)*t);return '#'+[16,8,0].map(k=>c(k).toString(16).padStart(2,'0')).join('')}
 function modeColor(m){const a=S.accent;if(!/^#[0-9a-f]{6}$/i.test(a||''))return MODES[m][2];return m==='work'?a:m==='short'?mix(a,'#ffffff',.25):mix(a,'#000000',.25)}
@@ -742,10 +699,10 @@ function openSettings(){
    <div class="sec">Theme</div><div class="sws sm" id="sth">${Object.entries(TH).map(([k,c])=>`<button class="swo${S.theme===k?' on':''}" data-th="${k}"><i style="background:${c[0]}"><span style="background:${c[1]};color:${c[2]};box-shadow:0 4px 10px rgba(0,0,0,.18)">12</span></i>${{dark:'Dark',light:'Light',midnight:'Midnight',sand:'Sand'}[k]}</button>`).join('')}</div>
    <div class="sec">Color</div><div class="acc" id="sacc">${ACCENTS.map(([n,c])=>`<button data-ac="${c}" class="${(S.accent||'')===c?'on':''}" style="--c:${c||'var(--accent-def)'}" aria-label="${n}" title="${n}">${c?'':'<b class="auto">A</b>'}</button>`).join('')}<label class="${S.accent&&!ACCENTS.some(a=>a[1]===S.accent)?'on':''}" title="Custom color"><input type="color" id="sacx" value="${S.accent||'#2f7cf6'}" aria-label="Custom color"></label></div>
    ${main_}
-   <details class="more" ${settingsMoreOpen?'open':''}><summary>More settings</summary>${more}${general}
+   <details class="moreset" ${settingsMoreOpen?'open':''}><summary>More settings</summary>${more}${general}
    <div class="grp" style="margin-top:12px"><div class="it"><span>Tips for getting started</span><button class="btn" id="tipsb" style="min-height:34px;padding:0 16px;font-size:14px">Show</button></div></div>
    <button class="btn" id="sreset2" style="width:100%;margin-top:18px">Reset to Defaults</button></details>`);
-  $('#sheetBody details.more').addEventListener('toggle',e=>{settingsMoreOpen=e.target.open});
+  $('#sheetBody details.moreset').addEventListener('toggle',e=>{settingsMoreOpen=e.target.open});
   const B=$('#sheetBody');
   B.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.ac!==undefined){S.accent=b.dataset.ac;applyTheme();save();$$('#sacc button,#sacc label').forEach(x=>x.classList.toggle('on',x===b))}

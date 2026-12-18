@@ -217,7 +217,6 @@ kbd{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--fill-
 .dimr{display:flex;gap:8px;align-items:center;color:var(--text-2);font-size:14px}
 
 /* study */
-#p-study .screen{position:relative}
 .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 45% at 50% 42%,var(--gc,rgba(209,75,59,.2)),transparent 70%);opacity:.9;transition:background .4s}
 body[data-theme=light] .glow,body[data-theme=sand] .glow{opacity:.45}
 .pbar{width:min(var(--pw,360px),92%);height:3px;border-radius:3px;background:var(--fill-strong);overflow:hidden}
@@ -261,7 +260,7 @@ body[data-theme=light] .glow,body[data-theme=sand] .glow{opacity:.45}
 .cdh h2{margin:0;font-size:clamp(24px,3.6vw,32px);font-weight:700;letter-spacing:-.01em}
 .cdh p{margin:4px 0 0;color:var(--text-2);font-size:15px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.f2 input,.fw input{width:100%}
+.f2 input{width:100%}
 input[type=date].inp,input[type=time].inp{color-scheme:inherit}
 .psec{display:flex;align-items:center;gap:8px;font-weight:600;margin:16px 0 10px;font-size:15px}
 .psec svg{width:18px;height:18px;color:var(--text-2)}
@@ -317,7 +316,6 @@ input[type=date].inp,input[type=time].inp{color-scheme:inherit}
 .clist li button{width:100%;display:flex;justify-content:space-between;border:0;background:none;padding:12px 6px;border-bottom:1px solid var(--sep);text-align:left;font-size:15px}
 .clist li button span{color:var(--text-3);font-size:13.5px}
 .clist li button:hover{background:var(--fill)}
-.lap-hd{display:flex;justify-content:space-between;align-items:center}
 
 /* upcoming dates */
 .hcrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -349,11 +347,11 @@ body.fs .taphint{display:none}
 .al li.tapli{cursor:pointer}
 .al li.tapli:hover .ai .at{color:var(--acc-text)}
 .pre3 button small{font-weight:400;color:var(--text-2)}
-details.more{margin-top:20px;border-top:1px solid var(--sep);padding-top:6px}
-details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;font-size:15px;color:var(--acc-text)}
-details.more>summary::-webkit-details-marker{display:none}
-details.more>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-right:6px}
-details.more[open]>summary::after{transform:rotate(-135deg)}
+details.moreset{margin-top:20px;border-top:1px solid var(--sep);padding-top:6px}
+details.moreset>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;font-size:15px;color:var(--acc-text)}
+details.moreset>summary::-webkit-details-marker{display:none}
+details.moreset>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-right:6px}
+details.moreset[open]>summary::after{transform:rotate(-135deg)}
 .sws.sm .swo>i{aspect-ratio:1.5/1;border-radius:12px}
 .sws.sm .swo>i>span{width:34%;font-size:13px;border-radius:5px}
 .sws.three.sm .swo>i{aspect-ratio:2/1}
@@ -363,3 +361,7 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
 .tips .ti{width:40px;height:40px;border-radius:12px;background:var(--fill-strong);display:grid;place-items:center;flex:none;color:var(--accent)}
 .tips b{font-size:15.5px}
 .tips p{margin:2px 0 0;color:var(--text-2);font-size:14px}
+/* line up every slider row: label | slider | value */
+.it:has(input[type=range])>span{flex:0 0 132px}
+.it:has(input[type=range]) input[type=range]{flex:1;max-width:none!important}
+.it:has(input[type=range]) output{flex:0 0 48px}
