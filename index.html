@@ -117,7 +117,8 @@ body.fs .screen{height:100dvh}
 .btn:active{transform:scale(.97)}
 .btn.p{background:var(--pbg);color:var(--pfg);min-width:122px}
 .btn:disabled{opacity:.4;cursor:default}
-.btn.red{background:#d14b3b;color:#fff}
+.btn.red{background:var(--mc,#d14b3b);color:#fff}
+.glow{transition:background .4s ease}
 .btn.round{width:44px;padding:0;min-width:0}
 .ctl{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:12px 0 14px}
 .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -270,14 +271,14 @@ body[data-theme=light] .glow,body[data-theme=sand] .glow{opacity:.45}
 .stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .stat small{font-size:12.5px;color:var(--text-2)}
 .stat .bar{height:4px;border-radius:4px;background:var(--fill-strong);margin-top:8px;overflow:hidden}
-.stat .bar i{display:block;height:100%;background:#d14b3b}
+.stat .bar i{display:block;height:100%;background:var(--mc,#d14b3b)}
 .wk{margin-top:18px}
 .wk h4{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--text-2)}
 .bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:14px;height:150px;align-items:end}
 .bars .gl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--text-3);opacity:.6}
 .bars div{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
 .bars span{width:100%;max-width:36px;border-radius:8px;background:var(--fill-strong);position:relative;height:100%;overflow:hidden}
-.bars span i{position:absolute;left:0;right:0;bottom:0;background:#d14b3b;border-radius:8px}
+.bars span i{position:absolute;left:0;right:0;bottom:0;background:var(--mc,#d14b3b);border-radius:8px}
 .bars small{font-size:12px;color:var(--text-3)}
 .bars div.now small{color:var(--text);font-weight:700}
 /* countdown */
@@ -552,6 +553,7 @@ function renderShell(){
   $('#hint').textContent='Double-tap or press Esc to exit fullscreen';
 }
 function applyTheme(){
+  if(D.page==='study'&&R._study)setTimeout(()=>R._study&&D.page==='study'&&R._study());
   document.body.dataset.theme=S.theme;document.body.dataset.flip=S.flip;
   if(/^#[0-9a-f]{6}$/i.test(S.accent||''))document.body.style.setProperty('--accent',S.accent);else document.body.style.removeProperty('--accent');
   document.body.style.setProperty('--rr',(S.radius/280).toFixed(4));
@@ -652,6 +654,11 @@ function openCityPicker(cb){
 /* ---- study ---- */
 const MODES={work:['work','Work','#d14b3b','rgba(209,75,59,.22)'],short:['cup','Short Break','#2f9e6b','rgba(47,158,107,.2)'],long:['lounge','Long Break','#3b7bd9','rgba(59,123,217,.2)']};
 const ST=D.st,SS=S.study;
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+/* With an accent color chosen, Work uses it and the breaks use softer mixes of it; otherwise the classic red/green/blue. */
+function mix(h,w,t){const a=parseInt(h.slice(1),16),b=parseInt(w.slice(1),16),c=k=>Math.round((a>>k&255)*(1-t)+(b>>k&255)*t);return '#'+[16,8,0].map(k=>c(k).toString(16).padStart(2,'0')).join('')}
+function modeColor(m){const a=S.accent;if(!/^#[0-9a-f]{6}$/i.test(a||''))return MODES[m][2];return m==='work'?a:m==='short'?mix(a,'#ffffff',.25):mix(a,'#000000',.25)}
 const stLen=m=>SS[m]*60000;
 if(ST.rem==null)ST.rem=stLen(ST.mode);
 const todayH=()=>{const k=dkey(new Date());return D.hist[k]||(D.hist[k]={n:0,m:0})};
@@ -682,7 +689,7 @@ R.study=()=>{
   const ui=()=>{
     const m=MODES[ST.mode];
     $$('#smode button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
-    document.body.style.setProperty('--mc',m[2]);$('#glow').style.setProperty('--gc',m[3]);$('#sgo').style.background=m[2];
+    const mc=modeColor(ST.mode);document.body.style.setProperty('--mc',mc);$('#glow').style.setProperty('--gc',hexA(mc,.22));$('#sgo').style.background=mc;$('#sgo').style.color=lum(mc)>.62?'#000':'#fff';
     $('#sgo').innerHTML=ST.run?I('pause')+'Pause':I('play')+(ST.rem<stLen(ST.mode)?'Resume':'Start');
     $('#sreset').disabled=!ST.run&&ST.rem>=stLen(ST.mode);
     const c=ST.cycle%SS.every;$('#sdots').innerHTML=Array.from({length:SS.every},(_,i)=>`<i class="${i<c?'d':i===c&&ST.mode==='work'?'c':''}"></i>`).join('');
