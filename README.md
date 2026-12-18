@@ -27,7 +27,7 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 - **Night dimming** – dims the screen between the hours you choose
 - **Export CSV** – stopwatch laps and study stats
 
-Settings: theme (Dark / Light / Midnight / Sand), flip style, layout, size, corner radius, and 12/24-hour time.
+Settings: theme (Dark / Light / Midnight / Sand), icon & accent color, flip style, layout, size, corner radius, and 12/24-hour time.
 
 Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause, `S` speak the time.
 
