@@ -26,10 +26,24 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 - **Hourly chime and spoken time** – a chime and/or a voice that says the time on the hour (press `S` to hear it any time)
 - **Night dimming** – dims the screen between the hours you choose
 - **Export CSV** – stopwatch laps and study stats
+- **Focus sounds** – white, pink or brown noise, rain or ocean waves while you study
+- **Keyboard shortcuts** – press `?` to see them all
+- **Accent-colored favicon** – the tab icon follows your chosen color
 
 Settings: theme (Dark / Light / Midnight / Sand), icon & accent color, flip style, layout, size, corner radius, and 12/24-hour time.
 
-Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause, `S` speak the time.
+Keyboard shortcuts: `Space` start/pause, `R` reset, `L` lap, `1`–`6` switch pages, `W` world clock, `F` fullscreen, `T` theme, `S` speak the time, `,` settings, `?` help, `Esc` close.
+
+## Project structure
+
+```
+index.html            page markup
+css/style.css         styles
+js/app.js             app logic
+sw.js                 offline support (service worker)
+manifest.webmanifest  install-as-app settings
+icon-*.png, og.png    icons and link-preview image
+```
 
 ## Run locally
 
