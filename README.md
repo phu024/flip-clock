@@ -4,7 +4,6 @@ An online flip clock in a single HTML file. Nothing to install — just open it 
 
 **Live site:** https://phu024.github.io/flip-clock/
 
-The default language is English. You can switch to Thai with the globe button in the top-right corner.
 
 ## Features
 
@@ -16,7 +15,7 @@ The default language is English. You can switch to Thai with the globe button in
 - **Alarm** – multiple alarms, repeat days, snooze and 7 alarm sounds
 - **World Clock** – times around the world with sunrise and sunset
 
-Settings: theme (Dark / Light / Midnight / Sand), flip style, layout, size, corner radius, 12/24-hour time, and English / Thai.
+Settings: theme (Dark / Light / Midnight / Sand), flip style, layout, size, corner radius, and 12/24-hour time.
 
 Keyboard shortcuts: `F` fullscreen, `Esc` exit, `Space` start/pause.
 
